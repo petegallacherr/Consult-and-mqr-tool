@@ -1,0 +1,9 @@
+{
+  "name": "Milk Quality Consult",
+  "short_name": "Milk Quality",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f1ec",
+  "theme_color": "#5c4b3a",
+  "description": "Guided milk-quality consultation, MQR analytics and dry-cow decision-support prototype — v0.8.0."
+}
