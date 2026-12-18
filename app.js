@@ -1580,12 +1580,123 @@ function exportCowRecommendations(){
 // during the first load after a PWA update when an older cached app.js may still be active.
 els.csvBtn.addEventListener('click',exportCowRecommendations);
 
+function buildCanterburyDemoDataset(){
+  const seasonYear=2025,herdSize=1050,firstCalvers=300;
+  let seed=80551;
+  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const pick=arr=>arr[Math.floor(rng()*arr.length)];
+  const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const dayDiff=(a,b)=>Math.round((a-b)/86400000);
+  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const sccHeader=d=>`${String(d.getDate()).padStart(2,'0')} ${monthNames[d.getMonth()]} ${d.getFullYear()} SCC`;
+  const tests=[
+    new Date(2023,6,18),new Date(2023,8,18),new Date(2023,10,20),new Date(2024,0,22),new Date(2024,2,18),new Date(2024,4,15),
+    new Date(2024,6,17),new Date(2024,8,19),new Date(2024,10,21),new Date(2025,0,23),new Date(2025,2,20),new Date(2025,4,15),
+    new Date(2025,6,16),new Date(2025,8,18),new Date(2025,10,20),new Date(2026,0,22),new Date(2026,2,19)
+  ];
+  const herd=[],cowInfo=[],sccLookup=new Map();
+  function sccNumber(high,risk){
+    if(high){const roll=rng();if(roll<0.05)return 1050+Math.floor(rng()*900);if(roll<0.27)return 510+Math.floor(rng()*480);return 165+Math.floor(rng()*(320+120*risk));}
+    return 45+Math.floor(rng()*98);
+  }
+  for(let i=0;i<herdSize;i++){
+    const id=String(1001+i),isHeifer=i<firstCalvers,risk=Math.min(1,.12+rng()*.78+(isHeifer?.05:0));
+    const calvingStart=new Date(2025,5,24),calving=addDays(calvingStart,Math.floor(Math.pow(rng(),1.55)*88));
+    const empty=i>=herdSize-32,preg=empty?'Empty':'Pregnant';
+    const expected=empty?null:addDays(calving,365+Math.floor(rng()*15)-7);
+    const bcs=(i%67===0)?'':(4.0+Math.round(rng()*14)/10).toFixed(1);
+    let prevHigh=null,prevDate=null;const values={};
+    for(const d of tests){
+      const y=d.getMonth()>=5?d.getFullYear():d.getFullYear()-1;
+      const seasonAdj=y===2023?.012:y===2024?.006:0;
+      let pHigh;
+      if(prevHigh==null)pHigh=.115+.07*risk+(isHeifer?.015:0)+seasonAdj;
+      else if(d.getMonth()===6&&prevDate?.getMonth()===4)pHigh=prevHigh?(.43+.14*risk):(.05+.035*risk+(isHeifer?.012:0)+seasonAdj);
+      else pHigh=prevHigh?(.42+.16*risk):(.042+.038*risk+([8,10].includes(d.getMonth())?.012:0)+seasonAdj);
+      const high=rng()<Math.min(.82,pHigh);let value=sccNumber(high,risk);
+      const isCurrent=d>=new Date(2025,5,1)&&d<new Date(2026,5,1);
+      if((isCurrent&&rng()<.012)||(!isCurrent&&rng()<.004))value='';
+      values[sccHeader(d)]=value;prevHigh=high;prevDate=d;
+    }
+    const row={'Tag':id,'Animal-Year Born':isHeifer?2023:2016+(i%7),'Calving date':calving,'BCS':bcs,'Pregnancy Diagnosis':preg,'Expected Calving date':expected,...values};
+    herd.push(row);cowInfo.push({id,isHeifer,calving,preg,expected,row});sccLookup.set(id,values);
+  }
+
+  const treatment=[],caseEvents=[],monthlyCounts=[4,7,18,17,13,10,8,6,5,3,3,2],months=[5,6,7,8,9,10,11,0,1,2,3,4];
+  const caseCount=new Map(),firstQuarter=new Map(),lastCaseDate=new Map();let eventIndex=0;
+  const quarters=['LF','RF','LR','RR','LR','RR'];
+  const products=['Intracillin 1000 Milking Cow','Intracillin 1000 Milking Cow','Intracillin 1000 Milking Cow','PenClox 1200','Albiotic','Mamyzin','Intracillin Milking Cow Platinum'];
+  function chooseCow(eventDate,repeatWanted,targetHeifer){
+    let pool=cowInfo.filter(c=>c.calving<=eventDate&&c.preg!=='Empty'&&c.isHeifer===targetHeifer);
+    if(eventDate.getMonth()>=6&&eventDate.getMonth()<=8&&rng()<.58){const early=pool.filter(c=>dayDiff(eventDate,c.calving)>=0&&dayDiff(eventDate,c.calving)<=30);if(early.length)pool=early;}
+    if(repeatWanted){const repeated=pool.filter(c=>(caseCount.get(c.id)||0)>0&&dayDiff(eventDate,lastCaseDate.get(c.id))>35);if(repeated.length)pool=repeated;}
+    else{const fresh=pool.filter(c=>!(caseCount.get(c.id)||0));if(fresh.length)pool=fresh;}
+    if(!pool.length)pool=cowInfo.filter(c=>c.calving<=eventDate&&c.preg!=='Empty');
+    return pick(pool);
+  }
+  for(let mi=0;mi<monthlyCounts.length;mi++){
+    const month=months[mi],year=month>=5?2025:2026;
+    for(let j=0;j<monthlyCounts[mi];j++,eventIndex++){
+      let day=month===5?27+Math.floor(rng()*3):5+Math.floor(rng()*20);let date=new Date(year,month,day);
+      const repeatWanted=eventIndex>=82,targetHeifer=rng()<(mi<=3?.42:.24);const cow=chooseCow(date,repeatWanted,targetHeifer);
+      if(date<cow.calving)date=addDays(cow.calving,2+Math.floor(rng()*5));
+      const previousCount=caseCount.get(cow.id)||0;let quarter;
+      if(previousCount&&eventIndex<90&&firstQuarter.has(cow.id))quarter=firstQuarter.get(cow.id);else quarter=pick(quarters);
+      if(!firstQuarter.has(cow.id))firstQuarter.set(cow.id,quarter);
+      const multi=[24,58,91].includes(eventIndex),area=multi?`${quarter} ${quarter==='LF'?'RF':'LF'}`:quarter;
+      const product=pick(products),extended=[7,22,28,44,61,85,92].includes(eventIndex),changed=[15,33,53,79].includes(eventIndex),unknown=[5,31,35,67].includes(eventIndex);
+      const doses=extended?5:3,lastTx=addDays(date,doses-1),rtv=unknown?null:addDays(lastTx,4);
+      const row={'Animal No':cow.id,'IsHistoricAnimal':'','Condition':'Mastitis - Clinical','Created Date':date,'Areas Affected':area,'Treatment Used':product,'No of Doses':doses,'Last Treatment Date':lastTx,'Milk Withholding Period':'96 hours','Meat Withholding Period':'10 days','Return to Vat':rtv,'Completed Date':rtv};
+      treatment.push(row);
+      if(changed)treatment.push({...row,'Treatment Used':product==='PenClox 1200'?'Mamyzin':'PenClox 1200','No of Doses':2});
+      if(rng()<.64)treatment.push({'Animal No':cow.id,'IsHistoricAnimal':'','Condition':'Mastitis - Clinical','Created Date':date,'Areas Affected':'','Treatment Used':'Metacam 20mg/Ml For Injection','No of Doses':1,'Last Treatment Date':date,'Milk Withholding Period':'84 hours','Meat Withholding Period':'10 days','Return to Vat':rtv,'Completed Date':rtv});
+      caseEvents.push({id:cow.id,date,quarter,area,product,doses,rtv,extended,changed,unknown,index:eventIndex});caseCount.set(cow.id,previousCount+1);lastCaseDate.set(cow.id,date);
+    }
+  }
+
+  const subclinicalCows=cowInfo.filter(c=>!(caseCount.get(c.id)||0)&&c.preg!=='Empty').slice(0,20);
+  subclinicalCows.forEach((cow,i)=>{const date=new Date(2026,i%2?1:0,8+(i%18));treatment.push({'Animal No':cow.id,'Condition':'Mastitis - Subclinical','Created Date':date,'Areas Affected':pick(quarters),'Treatment Used':'Albiotic','No of Doses':3,'Last Treatment Date':addDays(date,2),'Return to Vat':addDays(date,6),'Completed Date':addDays(date,6)});});
+
+  const preDryHeader=sccHeader(new Date(2025,4,15)),currentHeaders=tests.filter(d=>d>=new Date(2025,5,1)&&d<new Date(2026,5,1)).map(sccHeader);
+  for(let i=0;i<cowInfo.length;i++){
+    const cow=cowInfo[i],dctDate=new Date(2025,4,18+(i%12));
+    treatment.push({'Animal No':cow.id,'Condition':'No Condition','Created Date':dctDate,'Areas Affected':'LF RF LR RR','Treatment Used':'DRYZEN','No of Doses':1});
+    const pre=Number(cow.row[preDryHeader])||0;if(pre>=150)treatment.push({'Animal No':cow.id,'Condition':'No Condition','Created Date':dctDate,'Areas Affected':'LF RF LR RR','Treatment Used':pre>=250?'Quadrant DC':'Duramast DC 500','No of Doses':1});
+    if(cow.preg!=='Empty'){
+      const nextDate=new Date(2026,4,5+(i%20));
+      treatment.push({'Animal No':cow.id,'Condition':'No Condition','Created Date':nextDate,'Areas Affected':'LF RF LR RR','Treatment Used':'DRYZEN','No of Doses':1});
+      const currentVals=currentHeaders.map(h=>Number(cow.row[h])||0),highest=Math.max(0,...currentVals),hadMastitis=(caseCount.get(cow.id)||0)>0||subclinicalCows.some(c=>c.id===cow.id);
+      if(highest>=150||hadMastitis)treatment.push({'Animal No':cow.id,'Condition':'No Condition','Created Date':nextDate,'Areas Affected':'LF RF LR RR','Treatment Used':highest>=250||hadMastitis?'Quadrant DC':'Duramast DC 500','No of Doses':1});
+    }
+  }
+
+  const otherConditions=[['Between Claw/Footrot','Depocillin'],['Lameness / Sole lesion','Metacam 20mg/Ml For Injection'],['Metritis','Depocillin'],['Ketosis/Acidosis','SELEKT Antacid'],['Sick - Undiagnosed','Metacam 20mg/Ml For Injection']];
+  treatment.push({'Animal No':cowInfo[410].id,'Condition':'Lameness / Sole lesion','Created Date':new Date(2025,2,1),'Areas Affected':'LR','Treatment Used':'Metacam 20mg/Ml For Injection','No of Doses':1,'Last Treatment Date':new Date(2025,2,1)});
+  treatment.push({'Animal No':cowInfo[611].id,'Condition':'Metritis','Created Date':new Date(2025,3,12),'Areas Affected':'','Treatment Used':'Depocillin','No of Doses':3,'Last Treatment Date':new Date(2025,3,14)});
+  for(let i=0;i<240;i++){const cow=pick(cowInfo),month=5+(i%12),date=new Date(month>11?2026:2025,month%12,3+(i%24)),item=pick(otherConditions);treatment.push({'Animal No':cow.id,'Condition':item[0],'Created Date':date,'Areas Affected':item[0].includes('Claw')?pick(quarters):'','Treatment Used':item[1],'No of Doses':item[1].includes('Depocillin')?3:1,'Last Treatment Date':date});}
+
+  const culturePlan=[['Strep. uberis',20],['No bacterial growth',14],['E. coli',12],['CNS',10],['Staph. aureus',6],['Strep. dysgalactiae',4],['Klebsiella',3],['Mixed growth',3]],cultureSpecies=[];
+  culturePlan.forEach(([s,n])=>{for(let i=0;i<n;i++)cultureSpecies.push(s)});
+  const plateProducts=[...Array(42).fill('NZP2'),...Array(27).fill('NZP4'),...Array(8).fill('HiSCC')];
+  for(let i=plateProducts.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[plateProducts[i],plateProducts[j]]=[plateProducts[j],plateProducts[i]];}
+  const mp=[];
+  cultureSpecies.forEach((species,i)=>{const ev=caseEvents[i%caseEvents.length];mp.push({'Cow Number':ev.id,'Species':species,'Quarter':ev.quarter,'Sample Date':addDays(ev.date,1),'Product':plateProducts[i]});});
+  for(let i=cultureSpecies.length;i<plateProducts.length;i++){const ev=caseEvents[i%caseEvents.length];mp.push({'Cow Number':ev.id,'Species':'','Quarter':ev.quarter,'Sample Date':addDays(ev.date,1),'Product':plateProducts[i]});}
+
+  const ds=[],dsPathogens=[
+    ['Strep. uberis','Major, GPos','Strep. uberis Heavy'],['E. coli','Major, GNeg','E. coli Heavy'],['CNS','Minor, GPos','CNS Moderate'],['Staph. aureus','Major, GPos, Contagious','Staph. aureus Heavy'],['Strep. dysgalactiae','Major, GPos','Strep. dysgalactiae Moderate'],['Serratia','Major, GNeg','Serratia Moderate']
+  ];
+  caseEvents.slice(0,36).forEach((ev,i)=>{const p=dsPathogens[i%dsPathogens.length];ds.push({'WhenCaptured':addDays(ev.date,1),'CowNumber':ev.id,'CowEID':`EID-${ev.id}`,'Teat':ev.quarter==='LF'?'Front Left':ev.quarter==='RF'?'Front Right':ev.quarter==='LR'?'Back Left':'Back Right','PathogenResult':p[0],'PathogenStatus':p[1],'FullDiagnosis':p[2],'Notes':'Demo culture','IncubationTimeDays':1,'PlateType':i%3?'DS4':'DS2'});if(i<6&&ev.rtv)ds.push({'WhenCaptured':addDays(ev.rtv,7),'CowNumber':ev.id,'CowEID':`EID-${ev.id}`,'Teat':ev.quarter==='LF'?'Front Left':ev.quarter==='RF'?'Front Right':ev.quarter==='LR'?'Back Left':'Back Right','PathogenResult':'No Pathogens','PathogenStatus':'No Growth','FullDiagnosis':'No significant isolate','Notes':'Demo follow-up','IncubationTimeDays':1,'PlateType':'DS4'});});
+
+  return{seasonYear,herdSize,firstCalvers,herd,treatment,mp,ds,caseEvents};
+}
+
 function demoData(){
-  els.farmName.value='Demo Dairy';els.vetName.value='Dr Example';els.seasonYear.value=2025;els.peakCows.value=20;els.firstCalvers.value=5;els.sccTs.value=150;els.sccLa.value=250;if(els.useLaThreshold)els.useLaThreshold.checked=true;updateDctThresholdMode();els.herdTests.value=4;els.dairyCompany.value='Fonterra Co-operative Group';els.supplyNumber.value='12345';els.ptptCode.value='ABCD';els.heifersSealed.value='Y';els.bmsccPrevious.value=145;els.bmsccCurrent.value=128;els.calvingStart.value='2026-08-01';els.expectedDryOff.value='2026-05-20';updatePrescriptionFields();
-  const herd=Array.from({length:20},(_,i)=>({'Tag':String(101+i),'Animal-Year Born':i<5?2023:2021,'Calving date':new Date(2025,6,(i%20)+1),'BCS':[4.2,4.5,4.7,5,5.2][i%5],'Most recent H/T':[82,116,188,275,520,73,146,205,340,110,620,95,155,230,410,90,180,260,780,130][i],'2nd':[95,120,170,260,480,80,160,190,315,135,590,120,140,250,390,100,160,240,650,145][i],'3rd':[110,130,160,240,450,88,180,175,290,150,550,140,130,270,360,120,145,220,580,160][i],'4th':[120,140,175,220,430,95,190,165,280,160,510,145,120,260,330,125,140,210,560,170][i],'5th':[130,155,140,200,400,110,150,155,250,170,470,160,110,240,300,140,130,190,520,180][i],'Pregnancy Diagnosis':i===18?'Empty':'Pregnant','Expected Calving date':new Date(2026,6,(i%20)+1)}));
-  const mastitis=[{'Cow Number':'103','Condition':'Mastitis - Clinical','Treatment Date':new Date(2025,7,12),'Quarter':'LF','Product':'Intracillin 1000 Milking Cow','Days':3},{'Cow Number':'103','Condition':'Mastitis - Clinical','Treatment Date':new Date(2025,7,12),'Quarter':'','Product':'Metacam 20mg/Ml For Injection','Days':1},{'Cow Number':'103','Condition':'Mastitis - Clinical','Treatment Date':new Date(2025,9,4),'Quarter':'LF','Product':'Intracillin 1000 Milking Cow','Days':3},{'Cow Number':'107','Condition':'Mastitis - Clinical','Treatment Date':new Date(2025,8,7),'Quarter':'RR','Product':'Intracillin 1000 Milking Cow','Days':5},{'Cow Number':'111','Condition':'Mastitis - Subclinical','Treatment Date':new Date(2025,10,10),'Quarter':'RF','Product':'Albiotic','Days':3},{'Cow Number':'111','Condition':'Mastitis - Subclinical','Treatment Date':new Date(2025,10,10),'Quarter':'','Product':'Metacam 20mg/Ml For Injection','Days':1}];
-  const dct=[{'Cow Number':'101','Treatment Date':new Date(2025,4,20),'Product':'Dryzen'},{'Cow Number':'101','Treatment Date':new Date(2025,4,20),'Product':'Duramast DC 500'},{'Cow Number':'102','Treatment Date':new Date(2025,4,20),'Product':'Dryzen'},{'Cow Number':'102','Treatment Date':new Date(2025,4,20),'Product':'Quadrant DC'},{'Cow Number':'103','Treatment Date':new Date(2025,4,20),'Product':'Dryzen'},{'Cow Number':'107','Treatment Date':new Date(2025,4,20),'Product':'Dryzen'},{'Cow Number':'107','Treatment Date':new Date(2025,4,20),'Product':'Quadrant DC'}];const mp=[{'Cow Number':'103','Species':'Staph. aureus','Quarter':'LF','Sample Date':new Date(2025,7,13)},{'Cow Number':'107','Species':'Strep. uberis','Quarter':'RR','Sample Date':new Date(2025,8,8)},{'Cow Number':'111','Species':'CNS','Quarter':'RF','Sample Date':new Date(2025,10,11)},{'Cow Number':'102','Species':'E. coli','Quarter':'LR','Sample Date':new Date(2024,9,1)}];const ds=[{'WhenCaptured':new Date(2025,7,14),'CowNumber':'103','Teat':'Front Left','PathogenResult':'Staph. aureus','PathogenStatus':'Major, GPos, Contagious','FullDiagnosis':'S. aureus Heavy'},{'WhenCaptured':new Date(2025,8,9),'CowNumber':'107','Teat':'Back Right','PathogenResult':'Strep','PathogenStatus':'Major, GPos','FullDiagnosis':'Strep. uberis Heavy'}];
-  const treatment=[...mastitis,...dct,{'Cow Number':'108','Condition':'Between Claw/Footrot','Treatment Date':new Date(2025,8,3),'Quarter':'LR','Product':'Depocillin','Days':3}];state.herd={rows:herd,map:detectHerd(herd),name:'Demo herd data'};state.mastitis={rows:treatment,map:detectTreatment(treatment),name:'Demo full Treatment Register'};state.mastaplex={rows:mp,map:detectMastaplex(mp),name:'Demo Mastaplex'};state.dairysmart={rows:ds,map:detectDairySmart(ds),name:'Demo DairySmart'};for(const k of ['herd','mastitis','mastaplex','dairysmart'])setStatus(k,state[k].rows,state[k].map,state[k].name);try{renderResult(buildResult());els.generateBtn.textContent='Consultation started ✓';els.generateStatus.textContent='Demo consultation loaded below.';els.viewReportBtn.classList.remove('hidden')}catch(e){els.errorBox.textContent=`Demo report could not be generated: ${e.message}`;els.errorBox.classList.remove('hidden');els.report.classList.add('hidden')}
+  const demo=buildCanterburyDemoDataset();
+  els.farmName.value='Canterbury Demo Dairy — fictional';els.vetName.value='Dr Demo Veterinarian';els.clientName.value='Demo Farm Manager';els.seasonYear.value=demo.seasonYear;els.peakCows.value=demo.herdSize;els.firstCalvers.value=demo.firstCalvers;els.sccTs.value=150;els.sccLa.value=250;if(els.useLaThreshold)els.useLaThreshold.checked=true;updateDctThresholdMode();els.dairyCompany.value='Fonterra Co-operative Group';els.supplyNumber.value='DEMO-1050';els.ptptCode.value='DEMO';els.heifersSealed.value='Y';els.bmsccPrevious.value=156;els.bmsccCurrent.value=142;els.calvingStart.value='2026-06-25';els.expectedDryOff.value='2026-05-10';if(els.preferredSaProduct)els.preferredSaProduct.value='duramast500';if(els.preferredLaProduct)els.preferredLaProduct.value='quadrant';updatePrescriptionFields();
+  const consultDemo={consultReason:'Annual milk-quality and dry-cow review, with focus on spring clinical mastitis, SCC movement and treatment response.',consultGoal1:'Keep whole-season clinical mastitis below 8%.',consultGoal2:'Reduce new SCC infections through spring and improve cure rate between herd tests.',consultGoal3:'Use culture and treatment-response data to refine lactation and dry-cow protocols.',consultCalvingFindings:'Demo interpretation: early-lactation cases are concentrated through the main calving period. Review transition-cow environment, springer management and detection/treatment consistency.',consultCalvingPriority:'Investigate',consultLactationFindings:'Demo interpretation: whole-season clinical mastitis is around 9%, with the main pressure in late winter and spring. SCC interval trends should be reviewed alongside the monthly clinical pattern rather than in isolation.',consultLactationPriority:'Investigate',consultPathogenFindings:'Demo interpretation: culture results show a predominantly environmental pattern led by Strep. uberis, with Gram-negative cases and a smaller contagious component. Use the treatment-response table to identify organism/product combinations needing review.',consultPathogenPriority:'Monitor',consultTreatmentPlan:'Demo protocol note: continue culture-guided review of non-response, avoid automatic extension without reassessment, and confirm all product/withholding directions against the current label.',consultDryCowFindings:'Demo interpretation: target antibiotic DCT to cows with SCC or mastitis-history evidence and use internal teat sealant across eligible cows. Review dry-period new infections and retained-high cows when choosing priorities.',consultDryCowPriority:'Monitor',consultFinalSummary:'Fictional teaching example: milk quality is broadly manageable but spring clinical mastitis and infection dynamics warrant focused review. Culture, SCC transitions and treatment response should be used together to guide the farm plan.',consultFarmerActions:'Review springer and fresh-cow hygiene; reinforce early mastitis detection and sterile treatment technique; record quarters consistently.',consultVetActions:'Review spring case pattern and treatment-response outliers; confirm DCT thresholds/products; reassess after the first two herd tests next season.',consultTechActions:'Support staff training, culture sampling technique and follow-up data collection.',consultReviewDate:'2026-10-15'};
+  for(const [id,value] of Object.entries(consultDemo)){const el=document.getElementById(id);if(el)el.value=value;}
+  state.herd={rows:demo.herd,map:detectHerd(demo.herd),name:'Fictional Canterbury demo herd / SCC data'};state.mastitis={rows:demo.treatment,map:detectTreatment(demo.treatment),name:'Fictional full Treatment Register'};state.mastaplex={rows:demo.mp,map:detectMastaplex(demo.mp),name:'Fictional Mastaplex / Mastatest data'};state.dairysmart={rows:demo.ds,map:detectDairySmart(demo.ds),name:'Fictional DairySmart data'};delete els.herdTests.dataset.userSet;syncHerdTestSafety();for(const k of ['herd','mastitis','mastaplex','dairysmart'])setStatus(k,state[k].rows,state[k].map,state[k].name);try{renderResult(buildResult());updateConsultRecord();els.generateBtn.textContent='Consultation started ✓';els.generateStatus.textContent='Fictional Canterbury demo consultation loaded below.';els.viewReportBtn.classList.remove('hidden')}catch(e){els.errorBox.textContent=`Demo report could not be generated: ${e.message}`;els.errorBox.classList.remove('hidden');els.report.classList.add('hidden')}
 }
 els.demoBtn.addEventListener('click',demoData);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
