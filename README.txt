@@ -1,9 +1,9 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.1
+MILK QUALITY CONSULT — PROTOTYPE 0.8.2
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
 
-NEW IN 0.8.1
+NEW IN 0.8.2
 - Replaces the small 20-cow demo with a deterministic fictional Canterbury spring-calving herd.
 - Demo herd: 1,050 animals total — 750 mature cows and 300 first-calvers.
 - Whole-season clinical mastitis: 96 case events (9.14% of peak cows), including repeat cows and quarter-level variation.
@@ -26,7 +26,7 @@ NEW IN 0.8.0
 
 The clinical consultation framework is a new implementation informed by the supplied consultation workbook. Product data, old workbook branding, old economics tools and legacy product tables were not copied into this prototype. Veterinarian judgement remains required.
 
-Milk Quality Consult — Prototype 0.8.1
+Milk Quality Consult — Prototype 0.8.2
 
 Changes from 0.7.54:
 - Mastaplex/Mastatest culture-result visual changed from a doughnut to a full pie chart.
