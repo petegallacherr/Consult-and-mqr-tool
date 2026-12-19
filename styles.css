@@ -615,3 +615,14 @@
 .consult-mode-expert .consult-recovery-teaching{display:none}
 @media(max-width:700px){.consult-recovery-head{grid-template-columns:1fr}.consult-recovery-count{border-left:0;border-top:1px solid #cbddea;padding:9px 0 0}}
 @media print{.consult-recovery-pattern{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+
+/* v0.8.6 — make apparent SCC recovery visible in the main report */
+.scc-recovery-report-card{border-color:#9fc3e2;background:linear-gradient(180deg,#f4f9fd 0,#fff 100%)}
+.scc-recovery-report-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:18px;align-items:center;padding:4px 2px 12px}
+.scc-recovery-report-summary>div:first-child>strong{display:block;font-size:30px;line-height:1;color:#285b88;margin:4px 0 6px}.scc-recovery-report-summary p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+.scc-recovery-report-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scc-recovery-report-stats span{border:1px solid #cbddea;border-radius:10px;padding:10px;background:#fff;color:var(--brown);font-size:10px;font-weight:750}.scc-recovery-report-stats b{display:block;color:#285b88;font-size:20px;margin-bottom:2px}
+.scc-recovery-question{border:1px solid #b9d1e6;background:#eaf4fc;border-radius:11px;padding:11px 12px;margin:2px 0 12px}.scc-recovery-question strong{color:#285b88;font-size:11px}.scc-recovery-question p{margin:4px 0 0;font-size:10px;line-height:1.45;color:var(--muted)}
+.scc-recovery-report-details{border-top:1px solid #d9e6f0;padding-top:10px}.scc-recovery-report-details summary{cursor:pointer;color:#285b88;font-size:10.5px;font-weight:900}
+@media(max-width:700px){.scc-recovery-report-summary{grid-template-columns:1fr}.scc-recovery-report-stats{grid-template-columns:1fr 1fr}}
+@media print{.scc-recovery-report-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scc-recovery-report-details{display:none}}

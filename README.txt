@@ -1,9 +1,9 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.5
+MILK QUALITY CONSULT — PROTOTYPE 0.8.6
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
 
-NEW IN 0.8.5
+NEW IN 0.8.6
 - Adds an apparent SCC recovery cohort: earlier current-season SCC at/above antibiotic-DCT cutoff, latest SCC below cutoff, and no recorded clinical/subclinical mastitis.
 - Guided Consult surfaces the cohort as a discussion prompt with affected-cow drill-down and management questions.
 - Individual-cow DCT rows flag apparent SCC recovery while preserving the existing highest-current-season-SCC allocation rule.
@@ -40,7 +40,7 @@ NEW IN 0.8.0
 
 The clinical consultation framework is a new implementation informed by the supplied consultation workbook. Product data, old workbook branding, old economics tools and legacy product tables were not copied into this prototype. Veterinarian judgement remains required.
 
-Milk Quality Consult — Prototype 0.8.5
+Milk Quality Consult — Prototype 0.8.6
 
 Changes from 0.7.54:
 - Mastaplex/Mastatest culture-result visual changed from a doughnut to a full pie chart.
