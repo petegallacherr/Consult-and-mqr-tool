@@ -1,7 +1,13 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.2
+MILK QUALITY CONSULT — PROTOTYPE 0.8.3
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
+
+NEW IN 0.8.3
+- Moves the consultation objective and farm goals into Section 1 alongside the pre-consult farm details, before report generation.
+- Guided Consult Step 1 is now “Goals vs actual herd evidence” rather than a second goal-entry screen.
+- The first Guided Consult view places the stated client concern/goals beside whole-season clinical mastitis, early-lactation cases, SCC >500, repeat cows, latest new-infection/cure rates and treatment response when available.
+- Goals remain editable and continue into the clinical consultation record/PDF.
 
 NEW IN 0.8.2
 - Replaces the small 20-cow demo with a deterministic fictional Canterbury spring-calving herd.
@@ -26,7 +32,7 @@ NEW IN 0.8.0
 
 The clinical consultation framework is a new implementation informed by the supplied consultation workbook. Product data, old workbook branding, old economics tools and legacy product tables were not copied into this prototype. Veterinarian judgement remains required.
 
-Milk Quality Consult — Prototype 0.8.2
+Milk Quality Consult — Prototype 0.8.3
 
 Changes from 0.7.54:
 - Mastaplex/Mastatest culture-result visual changed from a doughnut to a full pie chart.

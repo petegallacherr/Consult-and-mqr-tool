@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#5c4b3a" />
-  <title>Milk Quality Consult — Prototype 0.8.2</title>
+  <title>Milk Quality Consult — Prototype 0.8.3</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=0802" />
+  <link rel="stylesheet" href="styles.css?v=0803" />
 </head>
 <body>
   <header class="topbar">
@@ -15,12 +15,12 @@
       <h1>Milk Quality Consult</h1>
       <p class="subtitle">Guided milk-quality consultation, MQR analytics, treatment review and dry-cow decision support in one workflow.</p>
     </div>
-    <span class="pill">Prototype 0.8.2</span>
+    <span class="pill">Prototype 0.8.3</span>
   </header>
 
   <main class="page-shell">
     <section class="notice">
-      <strong>Consult-workflow prototype.</strong> Version 0.8.2 keeps the v0.7.55 analytical engine and adds a guided consultation layer for farm goals, clinical interpretation, priorities and agreed actions. Automated findings support — but do not replace — veterinarian judgement.
+      <strong>Consult-workflow prototype.</strong> Version 0.8.3 keeps the v0.7.55 analytical engine and adds a guided consultation layer for farm goals, clinical interpretation, priorities and agreed actions. Automated findings support — but do not replace — veterinarian judgement.
     </section>
 
     <details class="card instructions-card" id="instructions" open>
@@ -34,7 +34,7 @@
       </summary>
       <div class="instructions-body">
         <div class="quick-start-grid">
-          <div class="quick-start-item"><span>1</span><div><strong>Enter the consultation details</strong><small>Select the season start year. A 2025 season means 1 June 2025 to 31 May 2026.</small></div></div>
+          <div class="quick-start-item"><span>1</span><div><strong>Enter consult details & goals</strong><small>Capture the client concern and goals before reviewing the data, then select the correct season.</small></div></div>
           <div class="quick-start-item"><span>2</span><div><strong>Upload the original exports</strong><small>Do not rename columns, delete older herd tests, or manually clean the treatment register.</small></div></div>
           <div class="quick-start-item"><span>3</span><div><strong>Check the upload messages</strong><small>The app will flag herd-test, date-range, mapping, or missing-data issues before you rely on the report.</small></div></div>
           <div class="quick-start-item"><span>4</span><div><strong>Generate and review</strong><small>Save the farmer PDF, then export the individual-cow recommendations CSV separately if required.</small></div></div>
@@ -68,7 +68,7 @@
 
     <section class="card">
       <div class="section-heading">
-        <div><span class="step">1</span><h2>Consult details</h2></div>
+        <div><span class="step">1</span><h2>Consult details & goals</h2></div>
         <button class="button ghost" id="demoBtn" type="button">Load demo data</button>
       </div>
       <div class="consult-core-grid">
@@ -79,6 +79,19 @@
         <label>Peak cows (No of cows Mated)<input id="peakCows" type="number" min="0" placeholder="e.g. 622" /></label>
         <label>First calvers (2 year olds)<input id="firstCalvers" type="number" min="0" placeholder="e.g. 152" /></label>
         <label class="herd-test-field">Current-season herd tests<select id="herdTests"><option value="0">0 — No herd tests</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><span id="herdTestsGuard" class="herd-test-guard neutral">Load the herd / SCC file to verify this automatically. Select 0 if no herd tests were completed this season.</span></label>
+      </div>
+      <div class="consult-focus-panel" aria-labelledby="consultFocusHeading">
+        <div class="consult-focus-heading">
+          <div><span class="consult-focus-kicker">Pre-consult focus</span><h3 id="consultFocusHeading">Consult objective & farm goals</h3></div>
+          <p>Capture what the client thinks matters before reviewing the data. These goals will be carried into the Guided Consult and compared with the actual herd evidence after the report is generated.</p>
+        </div>
+        <div class="consult-form-grid two consult-focus-grid">
+          <label class="consult-field full"><span>Reason for consultation / client's concern</span><textarea id="consultReason" rows="3" placeholder="What prompted the consultation? What is the client most concerned about?"></textarea></label>
+          <label class="consult-field"><span>Goal 1</span><input id="consultGoal1" placeholder="e.g. reduce spring clinical mastitis" /></label>
+          <label class="consult-field"><span>Goal 2</span><input id="consultGoal2" placeholder="e.g. improve dry-period cure" /></label>
+          <label class="consult-field"><span>Goal 3</span><input id="consultGoal3" placeholder="Optional third goal" /></label>
+        </div>
+        <p class="consult-focus-note"><strong>Why capture this first?</strong> It gives the consultation a starting hypothesis. The first Guided Consult screen then checks whether the clinical and SCC evidence supports the concern, only partly supports it, or points somewhere else.</p>
       </div>
       <div class="threshold-panel" aria-labelledby="thresholdPanelHeading">
         <div class="threshold-panel-heading">
@@ -259,14 +272,10 @@
         </div>
 
         <section class="consult-panel active" data-consult-panel="1">
-          <div class="consult-panel-title"><span>01</span><div><h4>Farm goals & consultation objective</h4><p>Start with what the client wants to achieve before interpreting the numbers.</p></div></div>
-          <div class="teaching-note"><strong>Guided prompt</strong><p>Clarify why the consult is happening and agree the farmer's priorities first. These goals should remain visible while the clinical data is reviewed.</p></div>
-          <div class="consult-form-grid two">
-            <label class="consult-field full"><span>Reason for consultation / client's concern</span><textarea id="consultReason" rows="3" placeholder="What prompted the consultation? What is the client most concerned about?"></textarea></label>
-            <label class="consult-field"><span>Goal 1</span><input id="consultGoal1" placeholder="e.g. reduce spring clinical mastitis" /></label>
-            <label class="consult-field"><span>Goal 2</span><input id="consultGoal2" placeholder="e.g. improve dry-period cure" /></label>
-            <label class="consult-field"><span>Goal 3</span><input id="consultGoal3" placeholder="Optional third goal" /></label>
-          </div>
+          <div class="consult-panel-title"><span>01</span><div><h4>Goals vs actual herd evidence</h4><p>Start the clinical review by testing the client's stated concerns against what the uploaded data is showing.</p></div></div>
+          <div id="consultGoalReview" class="consult-goal-review"></div>
+          <div id="consultGoalEvidence" class="consult-evidence-grid"></div>
+          <div class="teaching-note"><strong>Guided prompt</strong><p>Do the stated goals match the actual pattern? A low clinical case rate does not rule out an SCC, cure, dry-period or treatment-protocol problem. If the evidence points somewhere different, use that mismatch to guide the conversation rather than forcing the data to fit the original concern.</p></div>
         </section>
 
         <section class="consult-panel" data-consult-panel="2">
@@ -533,7 +542,7 @@ Action — vet — due date"></textarea></label>
     </section>
   </main>
 
-  <script src="mpi-acvm-products.js?v=0802"></script>
-  <script defer src="app.js?v=0802"></script>
+  <script src="mpi-acvm-products.js?v=0803"></script>
+  <script defer src="app.js?v=0803"></script>
 </body>
 </html>
