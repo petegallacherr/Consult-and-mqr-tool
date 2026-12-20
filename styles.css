@@ -626,3 +626,11 @@
 .scc-recovery-report-details{border-top:1px solid #d9e6f0;padding-top:10px}.scc-recovery-report-details summary{cursor:pointer;color:#285b88;font-size:10.5px;font-weight:900}
 @media(max-width:700px){.scc-recovery-report-summary{grid-template-columns:1fr}.scc-recovery-report-stats{grid-template-columns:1fr 1fr}}
 @media print{.scc-recovery-report-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}.scc-recovery-report-details{display:none}}
+
+
+/* v0.8.7 — teat-spray consultation context */
+.consult-management-panel{border:1px solid #d8d0c6;background:linear-gradient(180deg,#fbfaf8 0,#fff 100%);border-radius:13px;padding:13px 14px;margin:0 0 15px}
+.consult-management-heading{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:16px;align-items:end;margin-bottom:12px}.consult-management-kicker{display:block;color:var(--tan);font-size:9px;font-weight:950;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.consult-management-heading h5{margin:0;color:var(--brown);font-size:15px}.consult-management-heading p{margin:0;color:var(--muted);font-size:10.5px;line-height:1.45}.consult-management-note{margin:10px 0 0;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:9.5px;line-height:1.4}.consult-management-note strong{color:var(--brown)}
+.teat-spray-context{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.5fr);gap:10px 16px;border:1px solid #cfe0d2;background:#f5faf6;border-radius:10px;padding:10px 11px;margin:9px 0}.teat-spray-context>div:first-child>span{display:block;color:#4b7352;font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.045em}.teat-spray-context>div:first-child>strong{display:block;color:var(--brown);font-size:11.5px;margin-top:3px}.teat-spray-context-details{display:flex;gap:8px 14px;flex-wrap:wrap;align-content:start}.teat-spray-context-details span{font-size:9.5px;color:var(--ink)}.teat-spray-context>small{grid-column:1/-1;color:var(--muted);font-size:8.5px;border-top:1px solid #dbe8dd;padding-top:6px}
+@media(max-width:700px){.consult-management-heading,.teat-spray-context{grid-template-columns:1fr}}
+@media print{.consult-management-panel{display:none!important}.teat-spray-context{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
