@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#5c4b3a" />
-  <title>Milk Quality Consult — Prototype 0.8.11</title>
+  <title>Milk Quality Consult — Prototype 0.8.12</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=0811" />
+  <link rel="stylesheet" href="styles.css?v=0812" />
 
   <style id="compact-ui-089">
-    /* 0.8.11 visual-compression + semantic action-colour pass: preserve information, reduce default copy density. */
+    /* 0.8.12 multi-season Treatment Register pass: one long register, split automatically by 1 Jun–31 May dairy season. */
     @media screen {
       .topbar .subtitle{max-width:44rem;opacity:.78}
       .notice{padding:.7rem 1rem;font-size:.9rem}
@@ -47,7 +47,7 @@
       <h1>Milk Quality Consult</h1>
       <p class="subtitle">Goals → evidence → decisions → actions.</p>
     </div>
-    <span class="pill">Prototype 0.8.11</span>
+    <span class="pill">Prototype 0.8.12</span>
   </header>
 
   <main class="page-shell">
@@ -219,9 +219,9 @@
         <article class="upload-card treatment-upload-card required-upload-card">
           <div class="upload-number">B</div>
           <h3>Full MINDA Treatment Register <span class="required">Required</span></h3>
-          <p>Upload the unfiltered register for the selected season, or switch on multi-season analysis to compare 2–3 seasons.</p>
+          <p>Upload the unfiltered register for the selected season, or switch on multi-season analysis and upload one full register spanning 2–3 seasons.</p>
           <label class="multi-season-toggle">
-            <span><strong>Compare multiple seasons</strong><small>Use 2–3 Treatment Register exports and keep each season separate in the analysis.</small></span>
+            <span><strong>Compare multiple seasons</strong><small>Upload one full Treatment Register covering 2–3 seasons. The app separates records automatically by treatment date.</small></span>
             <input id="multiSeasonToggle" type="checkbox" />
           </label>
           <div id="singleTreatmentUpload">
@@ -229,10 +229,10 @@
             <div id="mastitisStatus" class="file-status neutral">No file loaded</div>
           </div>
           <div id="multiSeasonTreatmentPanel" class="multi-season-panel hidden">
-            <label class="file-button required-action">Upload 2–3 registers<input id="multiSeasonTreatmentFiles" type="file" accept=".csv,.xlsx,.xls" multiple /></label>
-            <div id="multiSeasonStatus" class="file-status neutral">No multi-season files loaded</div>
+            <label class="file-button required-action">Upload full multi-season register<input id="multiSeasonTreatmentFiles" type="file" accept=".csv,.xlsx,.xls" /></label>
+            <div id="multiSeasonStatus" class="file-status neutral">No multi-season register loaded</div>
             <div id="multiSeasonAssignments" class="multi-season-assignments"></div>
-            <p class="multi-season-note">Each register is assigned to a dairy season. Check the detected season beside each file before generating the report.</p>
+            <p class="multi-season-note">Treatment dates are split automatically into 1 June–31 May dairy seasons. The selected analysis season remains the only season used for current DCT recommendations.</p>
           </div>
           <div id="treatmentAudit" class="treatment-audit hidden" aria-live="polite"></div>
         </article>
@@ -628,7 +628,7 @@ Action — vet — due date"></textarea></label>
     </section>
   </main>
 
-  <script src="mpi-acvm-products.js?v=0811"></script>
-  <script defer src="app.js?v=0811"></script>
+  <script src="mpi-acvm-products.js?v=0812"></script>
+  <script defer src="app.js?v=0812"></script>
 </body>
 </html>

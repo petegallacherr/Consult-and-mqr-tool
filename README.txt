@@ -1,8 +1,15 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.11
+MILK QUALITY CONSULT — PROTOTYPE 0.8.12
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
 
+
+NEW IN 0.8.12
+- Multi-season analysis now uses ONE full MINDA Treatment Register spanning 2–3 dairy seasons.
+- Treatment events are assigned automatically to 1 June–31 May seasons from their own dates.
+- Up to the selected season plus the two preceding detected seasons are compared in graphs/tables.
+- Historical seasons remain comparison-only; only the selected season can drive current DCT recommendations.
+- Historical Treatment Register coverage can populate mastitis/month alongside SCC interval comparisons.
 
 NEW IN 0.8.11
 ----------------

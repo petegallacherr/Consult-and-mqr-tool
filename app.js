@@ -270,58 +270,49 @@ function treatmentRecordsAcrossSources(mode,sources=activeTreatmentSources()){
   return out;
 }
 function dairySeasonYearFromDate(d){return d?(d.getMonth()>=5?d.getFullYear():d.getFullYear()-1):null}
-function detectTreatmentSourceSeason(source){
-  const counts=new Map();
-  for(const r of treatmentRecords(source,'mastitis').filter(r=>r.category&&r.date)){
-    const y=dairySeasonYearFromDate(r.date);if(y==null)continue;counts.set(y,(counts.get(y)||0)+1);
+function treatmentSeasonYearsFromSources(sources=activeTreatmentSources()){
+  const years=new Set();
+  for(const r of treatmentRecordsAcrossSources('mastitis',sources).filter(r=>r.date)){
+    const y=dairySeasonYearFromDate(r.date);if(y!=null)years.add(y);
   }
-  if(!counts.size){
-    for(const r of treatmentRecords(source,'dct').filter(r=>r.date)){
-      const y=dairySeasonYearFromDate(r.date);if(y==null)continue;counts.set(y,(counts.get(y)||0)+1);
-    }
-  }
-  if(!counts.size)return +els.seasonYear.value||new Date().getFullYear()-1;
-  return [...counts.entries()].sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0][0];
+  return [...years].filter(y=>y>=2000&&y<=2100).sort((a,b)=>a-b);
 }
 function treatmentSourceDateRange(source){
   const dates=treatmentRecords(source,'mastitis').map(r=>r.date).filter(Boolean).sort((a,b)=>a-b);
   return dates.length?`${isoDate(dates[0])} – ${isoDate(dates[dates.length-1])}`:'No usable dates';
 }
-function multiSeasonYearsForSource(source){
-  const detected=source.assignedSeason??detectTreatmentSourceSeason(source),selected=+els.seasonYear.value||detected;
-  const years=new Set([detected,selected,detected-2,detected-1,detected+1,detected+2]);
-  for(const r of treatmentRecords(source,'mastitis').filter(r=>r.date)){const y=dairySeasonYearFromDate(r.date);if(y!=null)years.add(y)}
-  return [...years].filter(y=>y>=2000&&y<=2100).sort((a,b)=>b-a);
+function comparisonSeasonYears(sources=activeTreatmentSources()){
+  const detected=treatmentSeasonYearsFromSources(sources),selected=Number(els.seasonYear.value);
+  if(!detected.length)return[];
+  const eligible=detected.filter(y=>!Number.isFinite(selected)||y<=selected).sort((a,b)=>b-a);
+  const chosen=eligible.slice(0,3);
+  if(Number.isFinite(selected)&&detected.includes(selected)&&!chosen.includes(selected))chosen.unshift(selected);
+  return [...new Set(chosen)].slice(0,3).sort((a,b)=>a-b);
 }
 function renderMultiSeasonAssignments(){
   if(!els.multiSeasonAssignments)return;
-  if(!state.mastitisSources?.length){els.multiSeasonAssignments.innerHTML='';return}
-  els.multiSeasonAssignments.innerHTML=state.mastitisSources.map((source,i)=>{
-    const options=multiSeasonYearsForSource(source).map(y=>`<option value="${y}" ${Number(source.assignedSeason)===y?'selected':''}>${safe(sccTrendSeasonLabel(y))}</option>`).join('');
-    return `<div class="multi-season-assignment"><span><strong>${safe(source.name)}</strong><small>${safe(treatmentSourceDateRange(source))}</small></span><select data-treatment-source-season="${i}" aria-label="Season for ${safe(source.name)}">${options}</select></div>`;
-  }).join('');
-  els.multiSeasonAssignments.querySelectorAll('[data-treatment-source-season]').forEach(sel=>sel.addEventListener('change',()=>{
-    const source=state.mastitisSources[Number(sel.dataset.treatmentSourceSeason)];if(source)source.assignedSeason=Number(sel.value);
-    updateMultiSeasonStatus();renderTreatmentAudit();
-  }));
+  const sources=state.mastitisSources||[];
+  if(!sources.length){els.multiSeasonAssignments.innerHTML='';return}
+  const detected=treatmentSeasonYearsFromSources(sources),compare=comparisonSeasonYears(sources);
+  const source=sources[0];
+  const seasonChips=detected.map(y=>`<span class="season-chip ${compare.includes(y)?'active':''}">${safe(sccTrendSeasonLabel(y))}${compare.includes(y)?'<small>included</small>':''}</span>`).join('');
+  els.multiSeasonAssignments.innerHTML=`<div class="multi-season-assignment"><span><strong>${safe(source.name)}</strong><small>${safe(treatmentSourceDateRange(source))}</small></span><div class="multi-season-season-chips">${seasonChips||'<span class="na-copy">No dated mastitis seasons detected</span>'}</div></div>`;
 }
 function updateMultiSeasonStatus(){
   if(!els.multiSeasonStatus)return;
   const sources=state.mastitisSources||[];
-  if(!sources.length){els.multiSeasonStatus.className='file-status neutral';els.multiSeasonStatus.textContent='No multi-season files loaded';return}
-  const seasons=[...new Set(sources.map(s=>Number(s.assignedSeason)).filter(Number.isFinite))].sort((a,b)=>a-b);
-  const good=sources.length>=2&&sources.length<=3&&seasons.length>=2;
+  if(!sources.length){els.multiSeasonStatus.className='file-status neutral';els.multiSeasonStatus.textContent='No multi-season register loaded';return}
+  const detected=treatmentSeasonYearsFromSources(sources),compare=comparisonSeasonYears(sources),selected=Number(els.seasonYear.value);
+  const currentPresent=detected.includes(selected),good=compare.length>=2&&currentPresent;
   els.multiSeasonStatus.className=`file-status ${good?'good':'warn'}`;
-  els.multiSeasonStatus.textContent=`${sources.length} register${sources.length===1?'':'s'} loaded · ${seasons.length} assigned season${seasons.length===1?'':'s'}: ${seasons.map(sccTrendSeasonLabel).join(', ')}`;
+  els.multiSeasonStatus.textContent=`1 full register loaded · ${detected.length} dairy season${detected.length===1?'':'s'} detected${compare.length?` · comparing ${compare.map(sccTrendSeasonLabel).join(', ')}`:''}${!currentPresent?' · selected season not detected':''}`;
 }
 async function handleMultiSeasonFiles(fileList){
-  const files=[...fileList];
-  if(!files.length)return;
-  if(files.length<2||files.length>3){els.multiSeasonStatus.className='file-status bad';els.multiSeasonStatus.textContent='Choose 2 or 3 Treatment Register files for multi-season analysis.';return}
+  const file=[...fileList][0];if(!file)return;
   try{
-    const sources=[];
-    for(const file of files){const rows=await readTabular(file,'mastitis');if(!rows.length)throw new Error(`${file.name}: no data rows found.`);const map=detectTreatment(rows);const source={rows,map,name:file.name};source.assignedSeason=detectTreatmentSourceSeason(source);sources.push(source)}
-    state.mastitisSources=sources;state.multiSeason=true;
+    const rows=await readTabular(file,'mastitis');if(!rows.length)throw new Error(`${file.name}: no data rows found.`);
+    const map=detectTreatment(rows),source={rows,map,name:file.name};
+    state.mastitisSources=[source];state.multiSeason=true;
     renderMultiSeasonAssignments();updateMultiSeasonStatus();renderTreatmentAudit();renderMappings();
   }catch(e){els.multiSeasonStatus.className='file-status bad';els.multiSeasonStatus.textContent=e.message}
 }
@@ -348,7 +339,7 @@ function setStatus(kind,rows,map,name){
   else el.textContent=`${rows.length.toLocaleString()} rows · ${c>=.99?'columns recognised':c>=.5?'check detected columns':'column match poor'} · ${name}`;
   renderMappings();
 }
-function renderMappings(){const labels={herd:'Herd',mastaplex:'Mastaplex',dairysmart:'DairySmart'};const items=[];for(const kind of Object.keys(labels)){const d=state[kind];if(!d)continue;const parts=Object.entries(d.map).filter(([k])=>!['sccAll'].includes(k)).map(([k,v])=>`${k}: ${Array.isArray(v)?v.join(', '):(v||'not found')}`);items.push(`<div class="mapping-row"><strong>${labels[kind]}:</strong><span>${safe(parts.join(' · '))}</span></div>`)}const treatmentSources=activeTreatmentSources();treatmentSources.forEach((d,i)=>{const parts=Object.entries(d.map).map(([k,v])=>`${k}: ${Array.isArray(v)?v.join(', '):(v||'not found')}`);const season=state.multiSeason?` · assigned ${sccTrendSeasonLabel(Number(d.assignedSeason))}`:'';items.push(`<div class="mapping-row"><strong>Full Treatment Register${treatmentSources.length>1?` ${i+1}`:''}:</strong><span>${safe(parts.join(' · ')+season)}</span></div>`)});els.mappingPanel.innerHTML=items.join('');els.mappingPanel.classList.toggle('hidden',!items.length)}
+function renderMappings(){const labels={herd:'Herd',mastaplex:'Mastaplex',dairysmart:'DairySmart'};const items=[];for(const kind of Object.keys(labels)){const d=state[kind];if(!d)continue;const parts=Object.entries(d.map).filter(([k])=>!['sccAll'].includes(k)).map(([k,v])=>`${k}: ${Array.isArray(v)?v.join(', '):(v||'not found')}`);items.push(`<div class="mapping-row"><strong>${labels[kind]}:</strong><span>${safe(parts.join(' · '))}</span></div>`)}const treatmentSources=activeTreatmentSources();treatmentSources.forEach((d,i)=>{const parts=Object.entries(d.map).map(([k,v])=>`${k}: ${Array.isArray(v)?v.join(', '):(v||'not found')}`);const season=state.multiSeason?` · seasons detected: ${treatmentSeasonYearsFromSources([d]).map(sccTrendSeasonLabel).join(', ')||'none'}`:'';items.push(`<div class="mapping-row"><strong>Full Treatment Register${treatmentSources.length>1?` ${i+1}`:''}:</strong><span>${safe(parts.join(' · ')+season)}</span></div>`)});els.mappingPanel.innerHTML=items.join('');els.mappingPanel.classList.toggle('hidden',!items.length)}
 function syncHerdTestSafety(){
   const guard=els.herdTestsGuard,select=els.herdTests;
   if(!guard||!select)return;
@@ -534,8 +525,7 @@ function treatmentRegisterAuditSources(sources,seasonYear){
   const relevant=new Set([...mastitis,...prev,...next].map(r=>`${r.sourceIndex}|${r.index}`));
   const allKeys=new Set(all.map(r=>`${r.sourceIndex}|${r.index}`));
   const recommendedStart=prevWindow.start;
-  const selectedSources=(sources||[]).filter(s=>state.multiSeason?Number(s.assignedSeason)===seasonYear:true);
-  const selectedDates=treatmentRecordsAcrossSources('mastitis',selectedSources).map(r=>r.date).filter(Boolean).sort((a,b)=>a-b);
+  const selectedDates=treatmentRecordsAcrossSources('mastitis',sources).filter(r=>r.date&&inDairySeason(r.date,seasonYear)).map(r=>r.date).sort((a,b)=>a-b);
   const selectedFirstDate=selectedDates[0]||firstDate;
   const startsLate=!!(selectedFirstDate&&selectedFirstDate>recommendedStart);
   return{totalRows:allKeys.size,datedRows:dates.length,undatedRows:Math.max(0,allKeys.size-dates.length),mastitisRows:mastitis.length,clinicalRows:mastitis.filter(r=>r.category==='Mastitis - Clinical').length,subclinicalRows:mastitis.filter(r=>r.category==='Mastitis - Subclinical').length,prevDctRows:prev.length,nextDctRows:next.length,ignoredRows:Math.max(0,allKeys.size-relevant.size),firstDate,lastDate,selectedFirstDate,recommendedStart,startsLate,noRelevant:mastitis.length===0&&prev.length===0&&next.length===0,prevWindow,nextWindow,sourceCount:(sources||[]).length};
@@ -966,12 +956,12 @@ function treatmentCoverageWindowsFromSources(sources){
   if(!(sources||[]).length)return[];
   if(state.multiSeason){
     const windows=[];
-    for(const source of sources){
-      const y=Number(source.assignedSeason);if(!Number.isFinite(y))continue;
-      const season=dairySeasonWindow(y),dates=treatmentRecords(source,'mastitis').map(r=>r.date).filter(Boolean).sort((a,b)=>a-b);
+    const all=treatmentRecordsAcrossSources('mastitis',sources).filter(r=>r.date);
+    for(const y of comparisonSeasonYears(sources)){
+      const season=dairySeasonWindow(y),dates=all.filter(r=>inDairySeason(r.date,y)).map(r=>r.date).sort((a,b)=>a-b);
       if(!dates.length)continue;
       const start=new Date(Math.max(season.start.getTime(),dates[0].getTime())),end=new Date(Math.min(season.end.getTime(),dates[dates.length-1].getTime()));
-      if(start<end)windows.push({start,end,seasonYear:y});
+      if(start<=end)windows.push({start,end,seasonYear:y});
     }
     return windows;
   }
@@ -980,20 +970,15 @@ function treatmentCoverageWindowsFromSources(sources){
 }
 function buildMultiSeasonTreatmentComparison(sources){
   if(!state.multiSeason||!(sources||[]).length)return null;
-  const grouped=new Map(),seenAcrossSeasons=new Map();
-  sources.forEach((source,sourceIndex)=>{
-    const seasonYear=Number(source.assignedSeason);
-    if(!Number.isFinite(seasonYear))return;
-    const records=treatmentRecords(source,'mastitis').filter(r=>r.category&&r.date&&inDairySeason(r.date,seasonYear));
-    if(!grouped.has(seasonYear))grouped.set(seasonYear,{records:[],sources:new Set()});
-    const bucket=grouped.get(seasonYear);bucket.sources.add(source.name||`Treatment Register ${sourceIndex+1}`);
-    for(const row of records){
-      const rec={...row,sourceIndex,sourceName:source.name||`Treatment Register ${sourceIndex+1}`};
-      const key=`${seasonYear}|${treatmentRecordDedupeKey(rec,'mastitis')}`,seenSource=seenAcrossSeasons.get(key);
-      if(seenSource==null){seenAcrossSeasons.set(key,sourceIndex);bucket.records.push(rec);}
-      else if(seenSource===sourceIndex)bucket.records.push(rec);
-    }
-  });
+  const compareYears=comparisonSeasonYears(sources);if(compareYears.length<2)return null;
+  const grouped=new Map(compareYears.map(y=>[y,{records:[],sources:new Set()}]));
+  const seen=new Set();
+  const all=treatmentRecordsAcrossSources('mastitis',sources).filter(r=>r.category&&r.date);
+  for(const row of all){
+    const seasonYear=dairySeasonYearFromDate(row.date);if(!grouped.has(seasonYear))continue;
+    const key=`${seasonYear}|${treatmentRecordDedupeKey(row,'mastitis')}`;if(seen.has(key))continue;seen.add(key);
+    const bucket=grouped.get(seasonYear);bucket.records.push(row);bucket.sources.add(row.sourceName||sources[0]?.name||'Full Treatment Register');
+  }
   const seasons=[...grouped.entries()].sort((a,b)=>a[0]-b[0]).map(([seasonYear,bucket])=>{
     const analysis=buildCaseAnalysis(bucket.records,new Map(),seasonYear,null,null);
     const products=Object.entries(analysis.productCounts).sort((a,b)=>b[1]-a[1]);
@@ -1007,7 +992,7 @@ function buildMultiSeasonTreatmentComparison(sources){
       clinicalRows:analysis.mastitisRows.length,antibioticRows:analysis.antibioticRows.length
     };
   });
-  return seasons.length>=2?{seasons}:null;
+  return seasons.length>=2?{seasons,detectedYears:treatmentSeasonYearsFromSources(sources)}:null;
 }
 function renderMultiSeasonComparison(data){
   const card=els.multiSeasonComparisonCard;
@@ -1031,7 +1016,7 @@ function renderMultiSeasonComparison(data){
 
 function buildResult(){
   const treatmentSources=activeTreatmentSources();
-  const errors=[];if(!state.herd)errors.push('Load the herd / SCC file.');if(!treatmentSources.length)errors.push(state.multiSeason?'Load 2–3 full MINDA Treatment Registers.':'Load the full MINDA Treatment Register.');if(state.multiSeason&&treatmentSources.length<2)errors.push('Multi-season analysis requires at least 2 Treatment Register files.');if(state.multiSeason&&new Set(treatmentSources.map(s=>Number(s.assignedSeason)).filter(Number.isFinite)).size<2)errors.push('Assign the Treatment Registers to at least 2 different dairy seasons.');if(state.multiSeason&&!treatmentSources.some(s=>Number(s.assignedSeason)===Number(els.seasonYear.value)))errors.push('One Treatment Register must be assigned to the selected analysis season.');const ts=num(els.sccTs.value),useLaThreshold=separateLaEnabled(),la=useLaThreshold?num(els.sccLa.value):null;if(ts==null)errors.push('Enter the SCC sealant / antibiotic DCT threshold.');if(useLaThreshold&&la==null)errors.push('Enter the SCC cut-off for LA DCT, or turn off the separate LA threshold.');if(useLaThreshold&&ts!=null&&la!=null&&ts>=la)errors.push('The SCC sealant / antibiotic DCT threshold should be lower than the LA DCT cut-off.');
+  const errors=[];if(!state.herd)errors.push('Load the herd / SCC file.');if(!treatmentSources.length)errors.push(state.multiSeason?'Load one full MINDA Treatment Register covering 2–3 dairy seasons.':'Load the full MINDA Treatment Register.');const multiSeasonYears=state.multiSeason?treatmentSeasonYearsFromSources(treatmentSources):[];if(state.multiSeason&&multiSeasonYears.length<2)errors.push('Multi-season analysis requires dated mastitis records from at least 2 dairy seasons in the uploaded Treatment Register.');if(state.multiSeason&&!multiSeasonYears.includes(Number(els.seasonYear.value)))errors.push('The selected analysis season was not detected in the multi-season Treatment Register.');const ts=num(els.sccTs.value),useLaThreshold=separateLaEnabled(),la=useLaThreshold?num(els.sccLa.value):null;if(ts==null)errors.push('Enter the SCC sealant / antibiotic DCT threshold.');if(useLaThreshold&&la==null)errors.push('Enter the SCC cut-off for LA DCT, or turn off the separate LA threshold.');if(useLaThreshold&&ts!=null&&la!=null&&ts>=la)errors.push('The SCC sealant / antibiotic DCT threshold should be lower than the LA DCT cut-off.');
   const hm=state.herd?.map||{},detectedHerdTests=hm.herdTestMode==='dated'?hm.currentHerdTests:null,manualHerdTests=+els.herdTests.value;
     if(hm.herdTestMode==='dated'&&detectedHerdTests>10)errors.push(`The herd file contains ${detectedHerdTests} current-season herd tests; this build supports up to 10. Please review the file before generating recommendations.`);
   if(hm.herdTestMode!=='dated'&&manualHerdTests>0&&((hm.scc||[]).length===0))errors.push('Current-season herd tests is above 0, but no SCC / herd-test columns were detected in the herd file. Select 0 if no herd tests were completed this season.');
@@ -1265,7 +1250,7 @@ function renderResult(r){
     coverageBox('Case-to-calving match',r.coverage.caseCalving,r.coverage.caseTotal,'Unmatched cases remain in season totals'),
     coverageBox('Mastitis rows in selected season',r.coverage.mastitisInSeason,r.coverage.mastitisRecognised,`${fmt(r.coverage.mastitisOutOfSeason)} outside ${r.seasonWindow.label}; ${fmt(r.coverage.mastitisUndated)} undated excluded`),
     coverageBox('Treatment Register auto-classification',`${fmt(r.coverage.treatmentTotalRows-r.coverage.treatmentIgnoredRows)} relevant rows`,null,`${fmt(r.coverage.treatmentIgnoredRows)} unrelated / out-of-scope rows ignored · ${fmt(r.coverage.nextDryOffRows)} later dry-off rows detected`),
-    r.coverage.multiSeasonMode?coverageBox('Multi-season Treatment Registers',`${fmt(r.coverage.treatmentSourceCount)} files · ${fmt(r.coverage.multiSeasonCount)} seasons`,null,(r.multiSeasonComparison?.seasons||[]).map(x=>x.label).join(', ')):coverageBox('Treatment Register mode','Single season',null,'Current selected season only'),
+    r.coverage.multiSeasonMode?coverageBox('Multi-season Treatment Register',`1 full register · ${fmt(r.coverage.multiSeasonCount)} seasons compared`,null,(r.multiSeasonComparison?.seasons||[]).map(x=>x.label).join(', ')):coverageBox('Treatment Register mode','Single season',null,'Current selected season only'),
     coverageBox('Previous DCT / ITS',r.coverage.dctLoaded?`${fmt(new Set(r.dctRecords.map(x=>x.id)).size)} cows`:'None detected',null,`Auto-extracted from the full Treatment Register${r.coverage.dctDuplicateCows?` · ${fmt(r.coverage.dctDuplicateCows)} cow${r.coverage.dctDuplicateCows===1?'':'s'} had multiple dry-off dates; latest qualifying episode used`:''}`),
     r.coverage.mastaplexLoaded?coverageBox('Mastaplex results in selected season',r.coverage.mastaplexInSeason,r.coverage.mastaplexRecognised,`${fmt(r.coverage.mastaplexOutOfSeason)} outside ${r.seasonWindow.label}; ${fmt(r.coverage.mastaplexUndated)} undated excluded · date column: ${r.coverage.mastaplexDateHeader||'not detected'}${r.coverage.mastaplexFirstParsed?` · parsed range ${isoDate(r.coverage.mastaplexFirstParsed)}–${isoDate(r.coverage.mastaplexLastParsed)}`:''}`):coverageBox('Mastaplex','Not supplied',null,'Optional'),
     r.coverage.dairySmartLoaded?coverageBox('DairySmart results in selected season',r.coverage.dairySmartInSeason,r.coverage.dairySmartRecognised,`${fmt(r.coverage.dairySmartOutOfSeason)} outside ${r.seasonWindow.label}; ${fmt(r.coverage.dairySmartUndated)} undated excluded · date column: ${r.coverage.dairySmartDateHeader||'not detected'}${r.coverage.dairySmartFirstParsed?` · parsed range ${isoDate(r.coverage.dairySmartFirstParsed)}–${isoDate(r.coverage.dairySmartLastParsed)}`:''}`):coverageBox('DairySmart','Not supplied',null,'Optional')
@@ -1774,7 +1759,7 @@ function resetForNewFarm(){
 
   // Clear the browser file inputs as well as the in-memory data so the same
   // filename can be selected again for the next client if necessary.
-  for(const id of ['herdFile','mastitisFile','multiSeasonTreatmentFiles','mastaplexFile','dairySmartFile'])if(els[id])els[id].value='';if(els.multiSeasonToggle)els.multiSeasonToggle.checked=false;syncMultiSeasonUi();if(els.multiSeasonStatus){els.multiSeasonStatus.className='file-status neutral';els.multiSeasonStatus.textContent='No multi-season files loaded';}if(els.multiSeasonAssignments)els.multiSeasonAssignments.innerHTML='';
+  for(const id of ['herdFile','mastitisFile','multiSeasonTreatmentFiles','mastaplexFile','dairySmartFile'])if(els[id])els[id].value='';if(els.multiSeasonToggle)els.multiSeasonToggle.checked=false;syncMultiSeasonUi();if(els.multiSeasonStatus){els.multiSeasonStatus.className='file-status neutral';els.multiSeasonStatus.textContent='No multi-season register loaded';}if(els.multiSeasonAssignments)els.multiSeasonAssignments.innerHTML='';
   for(const kind of ['herd','mastitis','mastaplex','dairysmart']){
     const el=statusElement(kind);
     if(el){el.className='file-status neutral';el.textContent='No file loaded';}
