@@ -1,9 +1,16 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.7
+MILK QUALITY CONSULT — PROTOTYPE 0.8.9
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
 
-NEW IN 0.8.7
+NEW IN 0.8.9
+- Visual-compression pass from v0.8.8 retained.
+- Semantic action colours: blue/teal = important info, red = required action, green = next/continue.
+- Compact on-screen action key added.
+- Required upload and product-selection actions use the required colour; Start consultation / Next use the continue colour.
+- Full build packaging restored (HTML, CSS, JS, manifest, service worker, ACVM catalogue, README).
+
+PREVIOUS v0.8.7 CHANGES
 - Added teat-spray consultation context in Guided Consult > Lactation.
 - Records product, in-use ratio/concentration, recent change type and timing/notes.
 - Teat-spray context is surfaced beside apparent SCC recovery prompts and in the printable clinical consultation record.
@@ -46,7 +53,7 @@ NEW IN 0.8.0
 
 The clinical consultation framework is a new implementation informed by the supplied consultation workbook. Product data, old workbook branding, old economics tools and legacy product tables were not copied into this prototype. Veterinarian judgement remains required.
 
-Milk Quality Consult — Prototype 0.8.7
+Milk Quality Consult — Prototype 0.8.9
 
 Changes from 0.7.54:
 - Mastaplex/Mastatest culture-result visual changed from a doughnut to a full pie chart.

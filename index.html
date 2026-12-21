@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#5c4b3a" />
-  <title>Milk Quality Consult — Prototype 0.8.8</title>
+  <title>Milk Quality Consult — Prototype 0.8.9</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=0807" />
+  <link rel="stylesheet" href="styles.css?v=0809" />
 
-  <style id="compact-ui-088">
-    /* 0.8.8 visual-compression pass: preserve information, reduce default copy density. */
+  <style id="compact-ui-089">
+    /* 0.8.9 visual-compression + semantic action-colour pass: preserve information, reduce default copy density. */
     @media screen {
       .topbar .subtitle{max-width:44rem;opacity:.78}
       .notice{padding:.7rem 1rem;font-size:.9rem}
@@ -47,7 +47,7 @@
       <h1>Milk Quality Consult</h1>
       <p class="subtitle">Goals → evidence → decisions → actions.</p>
     </div>
-    <span class="pill">Prototype 0.8.8</span>
+    <span class="pill">Prototype 0.8.9</span>
   </header>
 
   <main class="page-shell">
@@ -55,7 +55,13 @@
       <strong>Consult-workflow prototype.</strong> Clinical decision support · Review source-data coverage and apply veterinarian judgement.
     </section>
 
-    <details class="card instructions-card" id="instructions">
+    <div class="action-key" aria-label="Action colour key">
+      <span class="action-key-item info"><i></i>Important info</span>
+      <span class="action-key-item required"><i></i>Required</span>
+      <span class="action-key-item next"><i></i>Next item</span>
+    </div>
+
+    <details class="card instructions-card info-action" id="instructions">
       <summary>
         <span class="instructions-icon" aria-hidden="true">?</span>
         <span>
@@ -207,14 +213,14 @@
           <div class="upload-number">A</div>
           <h3>Herd / SCC data <span class="required">Required</span></h3>
           <p>Original MINDA Somatic Cell Count CSV. The site reads herd-test month/year from the SCC headings, selects the relevant season automatically, and uses older dated tests for same-stage season comparison when available.</p>
-          <label class="file-button">Choose file<input id="herdFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+          <label class="file-button required-action">Choose file<input id="herdFile" type="file" accept=".csv,.xlsx,.xls" /></label>
           <div id="herdStatus" class="file-status neutral">No file loaded</div>
         </article>
         <article class="upload-card treatment-upload-card">
           <div class="upload-number">B</div>
           <h3>Full MINDA Treatment Register <span class="required">Required</span></h3>
           <p>Upload one unfiltered Treatment Register from <strong>1 March immediately before the selected season</strong> through to the current date. The app separates mastitis, previous DCT/ITS, later dry-off treatments and unrelated records automatically.</p>
-          <label class="file-button">Choose file<input id="mastitisFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+          <label class="file-button required-action">Choose file<input id="mastitisFile" type="file" accept=".csv,.xlsx,.xls" /></label>
           <div id="mastitisStatus" class="file-status neutral">No file loaded</div>
           <div id="treatmentAudit" class="treatment-audit hidden" aria-live="polite"></div>
         </article>
@@ -244,11 +250,11 @@
       <div class="action-workflow no-print">
         <div class="product-summary-panel">
           <div class="workflow-label"><span class="workflow-step">1</span><div><strong>DCT products</strong><span id="preReportProductStatus" class="product-step-status">Products not set — CSV product fields will be blank.</span></div></div>
-          <button id="setDctProductsBtn" class="button secondary product-action-button" type="button" aria-expanded="false" aria-controls="preReportDctProducts"><span>Set products</span></button>
+          <button id="setDctProductsBtn" class="button secondary product-action-button required-action" type="button" aria-expanded="false" aria-controls="preReportDctProducts"><span>Set products</span></button>
         </div>
         <div class="generate-actions">
-          <button id="generateBtn" class="button primary generate-report-button" type="button"><span class="workflow-step">2</span><span>Start consultation</span></button>
-          <button id="viewReportBtn" class="button ghost hidden" type="button">View report ↓</button>
+          <button id="generateBtn" class="button primary generate-report-button next-action" type="button"><span class="workflow-step">2</span><span>Start consultation</span></button>
+          <button id="viewReportBtn" class="button ghost hidden next-action" type="button">View report ↓</button>
           <span id="generateStatus" class="generate-status"></span>
         </div>
       </div>
@@ -307,13 +313,13 @@
           <div class="consult-panel-title"><span>01</span><div><h4>Goals vs actual herd evidence</h4><p>Compare stated goals with the herd evidence.</p></div></div>
           <div id="consultGoalReview" class="consult-goal-review"></div>
           <div id="consultGoalEvidence" class="consult-evidence-grid"></div>
-          <details class="teaching-note compact-disclosure"><summary>Guided prompt</summary><p>Do the stated goals match the actual pattern? A low clinical case rate does not rule out an SCC, cure, dry-period or treatment-protocol problem. If the evidence points somewhere different, use that mismatch to guide the conversation rather than forcing the data to fit the original concern.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>Guided prompt</summary><p>Do the stated goals match the actual pattern? A low clinical case rate does not rule out an SCC, cure, dry-period or treatment-protocol problem. If the evidence points somewhere different, use that mismatch to guide the conversation rather than forcing the data to fit the original concern.</p></details>
         </section>
 
         <section class="consult-panel" data-consult-panel="2">
           <div class="consult-panel-title"><span>02</span><div><h4>Calving & early-lactation review</h4><p>Focus on calving and the first month of lactation.</p></div></div>
           <div id="consultCalvingEvidence" class="consult-evidence-grid"></div>
-          <details class="teaching-note compact-disclosure"><summary>What to consider</summary><p>Review timing from calving alongside dry-period outcomes, springer management and environmental challenge. Missing calving dates reduce how confidently timing can be interpreted.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>What to consider</summary><p>Review timing from calving alongside dry-period outcomes, springer management and environmental challenge. Missing calving dates reduce how confidently timing can be interpreted.</p></details>
           <div class="consult-interpretation-grid">
             <label class="consult-field"><span>Clinical interpretation / findings</span><textarea id="consultCalvingFindings" rows="5" placeholder="What do the calving-period results suggest on this farm?"></textarea></label>
             <label class="consult-field priority-field"><span>Priority</span><select id="consultCalvingPriority"><option value="">Not yet reviewed</option><option>Doing well — maintain</option><option>Monitor</option><option>Investigate</option><option>High priority</option></select></label>
@@ -334,10 +340,10 @@
               <label class="consult-field"><span>Recent change?</span><select id="consultTeatSprayChange"><option value="">Not recorded</option><option>No known change</option><option>Yes — product changed</option><option>Yes — ratio / concentration changed</option><option>Yes — application / timing changed</option><option>Yes — more than one change</option><option>Unsure</option></select></label>
               <label class="consult-field"><span>Change timing / notes</span><input id="consultTeatSprayChangeNote" placeholder="e.g. changed in November after wet spell" /></label>
             </div>
-            <details class="micro-help consult-management-note"><summary>Product check</summary><p>Verify the intended dilution/concentration against the current product label or clinic protocol where relevant.</p></details>
+            <details class="micro-help consult-management-note info-action"><summary>Product check</summary><p>Verify the intended dilution/concentration against the current product label or clinic protocol where relevant.</p></details>
           </div>
           <div id="consultSccRecoveryPattern" class="hidden"></div>
-          <details class="teaching-note compact-disclosure"><summary>What to consider</summary><p>Look for when new infections increase, whether high-SCC cows are curing, repeat-case pressure, and whether the clinical mastitis pattern moves with the herd-test trends. Where cows were high earlier and are now low, use the change as a discussion prompt rather than assuming the cause.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>What to consider</summary><p>Look for when new infections increase, whether high-SCC cows are curing, repeat-case pressure, and whether the clinical mastitis pattern moves with the herd-test trends. Where cows were high earlier and are now low, use the change as a discussion prompt rather than assuming the cause.</p></details>
           <div class="consult-interpretation-grid">
             <label class="consult-field"><span>Clinical interpretation / findings</span><textarea id="consultLactationFindings" rows="5" placeholder="Where does the lactation problem appear to be occurring, and is it improving or deteriorating?"></textarea></label>
             <label class="consult-field priority-field"><span>Priority</span><select id="consultLactationPriority"><option value="">Not yet reviewed</option><option>Doing well — maintain</option><option>Monitor</option><option>Investigate</option><option>High priority</option></select></label>
@@ -347,7 +353,7 @@
         <section class="consult-panel" data-consult-panel="4">
           <div class="consult-panel-title"><span>04</span><div><h4>Pathogens & treatment strategy</h4><p>Culture, medicines and treatment response.</p></div></div>
           <div id="consultPathogenEvidence" class="consult-evidence-grid"></div>
-          <details class="teaching-note compact-disclosure"><summary>What to consider</summary><p>Ask whether the organism pattern looks predominantly environmental, contagious or mixed; whether repeat cases or treatment extensions are concentrated around particular organisms; and whether more diagnostics are needed.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>What to consider</summary><p>Ask whether the organism pattern looks predominantly environmental, contagious or mixed; whether repeat cases or treatment extensions are concentrated around particular organisms; and whether more diagnostics are needed.</p></details>
           <div class="consult-interpretation-grid">
             <label class="consult-field"><span>Clinical interpretation / findings</span><textarea id="consultPathogenFindings" rows="5" placeholder="What do the culture and treatment patterns suggest?"></textarea></label>
             <label class="consult-field priority-field"><span>Priority</span><select id="consultPathogenPriority"><option value="">Not yet reviewed</option><option>Doing well — maintain</option><option>Monitor</option><option>Investigate</option><option>High priority</option></select></label>
@@ -358,7 +364,7 @@
         <section class="consult-panel" data-consult-panel="5">
           <div class="consult-panel-title"><span>05</span><div><h4>Dry period & DCT decision</h4><p>SCC, mastitis history and dry-period performance.</p></div></div>
           <div id="consultDryCowEvidence" class="consult-evidence-grid"></div>
-          <details class="teaching-note compact-disclosure"><summary>What to consider</summary><p>Separate dry-period performance from current-lactation SCC. Check whether new infections, retained infections, pregnancy-data coverage and calculated dry-period lengths support the proposed DCT strategy.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>What to consider</summary><p>Separate dry-period performance from current-lactation SCC. Check whether new infections, retained infections, pregnancy-data coverage and calculated dry-period lengths support the proposed DCT strategy.</p></details>
           <div class="consult-interpretation-grid">
             <label class="consult-field"><span>DCT / dry-period interpretation and plan</span><textarea id="consultDryCowFindings" rows="5" placeholder="Record the clinical rationale for the DCT protocol and any exceptions or follow-up required."></textarea></label>
             <label class="consult-field priority-field"><span>Priority</span><select id="consultDryCowPriority"><option value="">Not yet reviewed</option><option>Doing well — maintain</option><option>Monitor</option><option>Investigate</option><option>High priority</option></select></label>
@@ -367,7 +373,7 @@
 
         <section class="consult-panel" data-consult-panel="6">
           <div class="consult-panel-title"><span>06</span><div><h4>Conclusions, agreed actions & follow-up</h4><p>Agree priorities, owners and follow-up.</p></div></div>
-          <details class="teaching-note compact-disclosure"><summary>Closing the consult</summary><p>Agree a small number of specific priorities. Record farmer, veterinary and service actions separately, then set a review point so the next consultation can assess whether the plan changed the outcome.</p></details>
+          <details class="teaching-note compact-disclosure info-action"><summary>Closing the consult</summary><p>Agree a small number of specific priorities. Record farmer, veterinary and service actions separately, then set a review point so the next consultation can assess whether the plan changed the outcome.</p></details>
           <div class="consult-form-grid two">
             <label class="consult-field full"><span>Overall clinical conclusion</span><textarea id="consultFinalSummary" rows="4" placeholder="In plain language, what are the main findings and priorities from this consultation?"></textarea></label>
             <label class="consult-field"><span>Farmer / farm-team actions</span><textarea id="consultFarmerActions" rows="6" placeholder="Action — owner — due date
@@ -382,7 +388,7 @@ Action — vet — due date"></textarea></label>
         <div class="consult-panel-footer">
           <button id="consultPrevBtn" class="button ghost" type="button">← Previous</button>
           <span>Consult notes are included in the PDF consultation record.</span>
-          <button id="consultNextBtn" class="button secondary" type="button">Next →</button>
+          <button id="consultNextBtn" class="button secondary next-action" type="button">Next →</button>
         </div>
       </article>
 
@@ -563,7 +569,7 @@ Action — vet — due date"></textarea></label>
           <div><h3>Individual cow recommendations</h3><p id="cowCountText"></p></div>
           <div class="table-head-actions"><button id="cowCsvBtn" class="button ghost" type="button" onclick="document.getElementById('csvBtn').click()">Export recommendations CSV</button></div>
         </div>
-        <details class="recommendation-guide recommendation-help" aria-label="Individual cow recommendation guide"><summary>How recommendations are calculated</summary><div class="recommendation-guide-body">
+        <details class="recommendation-guide recommendation-help info-action" aria-label="Individual cow recommendation guide"><summary>How recommendations are calculated</summary><div class="recommendation-guide-body">
           <div>
             <h4>Data completeness legend</h4>
             <p><b>Pregnancy</b> = pregnancy diagnosis missing. <b>BCS</b> = body condition score missing. <b>Expected calving</b> = expected calving date missing for a cow that is not recorded as Empty. Empty cows do not require an expected calving date. <b>Partial SCC</b> = one or more expected current-season herd-test SCC results are missing or recorded as 0. <b>No current H/T</b> = no herd tests were completed in the selected season, so SCC-based DCT allocation is unavailable.</p>
@@ -599,7 +605,7 @@ Action — vet — due date"></textarea></label>
     </section>
   </main>
 
-  <script src="mpi-acvm-products.js?v=0807"></script>
-  <script defer src="app.js?v=0807"></script>
+  <script src="mpi-acvm-products.js?v=0809"></script>
+  <script defer src="app.js?v=0809"></script>
 </body>
 </html>
