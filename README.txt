@@ -1,7 +1,21 @@
-MILK QUALITY CONSULT — PROTOTYPE 0.8.9
+MILK QUALITY CONSULT — PROTOTYPE 0.8.11
 
 This build preserves the v0.7.55 analytical engine and adds the first guided Milk Quality Consult workflow.
 
+
+
+NEW IN 0.8.11
+----------------
+- Adds optional Multi-season Treatment Register analysis.
+- Tick “Compare multiple seasons” and upload 2–3 separate MINDA Treatment Register exports.
+- Each uploaded register is auto-assigned to a dairy season and can be manually corrected before analysis.
+- The selected/current season still drives DCT recommendations, mastitis-history overrides and the SMARTSAMM percentage graph.
+- Historical Treatment Registers are kept in their assigned 1 June–31 May season and compared using true case counts and treatment patterns.
+- New multi-season report section compares monthly clinical case counts, total cases, affected cows, repeat cows, same-quarter repeats, AB + NSAID cases, extended courses, treatment changes, leading quarter and most-used antibiotic.
+- Historical treatment-register coverage is also fed into SCC interval trends, so clinical mastitis/month can be shown for older SCC intervals when the matching season register is available.
+- Cross-file duplicate treatment rows are de-duplicated when overlapping exports contain the same record.
+- Historic herd-size denominators are not invented: historical seasons remain count-based unless historic denominator data is supplied in a future version.
+- Retains the v0.8.10 high-contrast upload controls and the v0.8.9 semantic action-colour system.
 
 NEW IN 0.8.9
 - Visual-compression pass from v0.8.8 retained.

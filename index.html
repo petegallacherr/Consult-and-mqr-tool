@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#5c4b3a" />
-  <title>Milk Quality Consult — Prototype 0.8.9</title>
+  <title>Milk Quality Consult — Prototype 0.8.11</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="styles.css?v=0809" />
+  <link rel="stylesheet" href="styles.css?v=0811" />
 
   <style id="compact-ui-089">
-    /* 0.8.9 visual-compression + semantic action-colour pass: preserve information, reduce default copy density. */
+    /* 0.8.11 visual-compression + semantic action-colour pass: preserve information, reduce default copy density. */
     @media screen {
       .topbar .subtitle{max-width:44rem;opacity:.78}
       .notice{padding:.7rem 1rem;font-size:.9rem}
@@ -47,7 +47,7 @@
       <h1>Milk Quality Consult</h1>
       <p class="subtitle">Goals → evidence → decisions → actions.</p>
     </div>
-    <span class="pill">Prototype 0.8.9</span>
+    <span class="pill">Prototype 0.8.11</span>
   </header>
 
   <main class="page-shell">
@@ -84,7 +84,7 @@
             <thead><tr><th>File</th><th>Where / what to export</th><th>What the app does</th></tr></thead>
             <tbody>
               <tr><td><strong>A · Herd / SCC</strong><br><span class="required">Required</span></td><td>Original MINDA Somatic Cell Count report. Leave all herd-test columns in the file. Remove the “PW”, “Current SCC Exceeded” and “Previous SCC Exceeded” columns. Add the current season’s “Calving Date” and “Pregnancy Diagnosis”, and the next season’s “Expected Calving Date”.</td><td>Dated SCC headings are used to identify the selected season and lock the current-season herd-test count. Older dated SCC columns are retained for herd-test and season-on-season trend comparison. “Most recent / 2nd / 3rd…” files can still be used but require manual confirmation and cannot be aligned reliably between seasons.</td></tr>
-              <tr><td><strong>B · Full Treatment Register</strong><br><span class="required">Required</span></td><td>One unfiltered MINDA Treatment Register from <strong>1 March immediately before the selected season</strong> through to the current date. For a 2025/26 review, export from 1 March 2025 onward.</td><td>The app automatically separates current-season mastitis, previous DCT/ITS, later dry-off treatments and unrelated treatments. Mastitis is classified from the recorded condition rather than medicine name.</td></tr>
+              <tr><td><strong>B · Full Treatment Register</strong><br><span class="required">Required</span></td><td>Single-season mode: one unfiltered MINDA Treatment Register from <strong>1 March immediately before the selected season</strong>. Multi-season mode: upload 2–3 separate Treatment Register exports and confirm the dairy season assigned to each file.</td><td>The app keeps each comparison season separate, automatically classifies mastitis / dry-cow records, and uses only the selected season for current DCT recommendations.</td></tr>
               <tr><td><strong>C · Mastaplex / Mastatest</strong><br><span class="optional">Optional</span></td><td>Client culture-results export. It may contain more than one season.</td><td>Only results dated from 1 June to 31 May of the selected season are included. Out-of-season and undated results are excluded and reported in Data coverage.</td></tr>
               <tr><td><strong>D · DairySmart</strong><br><span class="optional">Optional</span></td><td>DairySmart mastitis sample-results CSV/export. It may contain more than one season.</td><td>The app reads cow number, sample date, teat/quarter, pathogen result/status and diagnosis, then includes only results from the selected 1 June–31 May season.</td></tr>
             </tbody>
@@ -209,33 +209,45 @@
       <div class="section-heading"><div><span class="step">2</span><h2>Upload farm data</h2></div></div>
       <p class="section-copy">Upload the original exports — no manual cleaning required.</p>
       <div class="upload-grid four">
-        <article class="upload-card">
+        <article class="upload-card required-upload-card">
           <div class="upload-number">A</div>
           <h3>Herd / SCC data <span class="required">Required</span></h3>
           <p>Original MINDA Somatic Cell Count CSV. The site reads herd-test month/year from the SCC headings, selects the relevant season automatically, and uses older dated tests for same-stage season comparison when available.</p>
-          <label class="file-button required-action">Choose file<input id="herdFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+          <label class="file-button required-action">Upload file<input id="herdFile" type="file" accept=".csv,.xlsx,.xls" /></label>
           <div id="herdStatus" class="file-status neutral">No file loaded</div>
         </article>
-        <article class="upload-card treatment-upload-card">
+        <article class="upload-card treatment-upload-card required-upload-card">
           <div class="upload-number">B</div>
           <h3>Full MINDA Treatment Register <span class="required">Required</span></h3>
-          <p>Upload one unfiltered Treatment Register from <strong>1 March immediately before the selected season</strong> through to the current date. The app separates mastitis, previous DCT/ITS, later dry-off treatments and unrelated records automatically.</p>
-          <label class="file-button required-action">Choose file<input id="mastitisFile" type="file" accept=".csv,.xlsx,.xls" /></label>
-          <div id="mastitisStatus" class="file-status neutral">No file loaded</div>
+          <p>Upload the unfiltered register for the selected season, or switch on multi-season analysis to compare 2–3 seasons.</p>
+          <label class="multi-season-toggle">
+            <span><strong>Compare multiple seasons</strong><small>Use 2–3 Treatment Register exports and keep each season separate in the analysis.</small></span>
+            <input id="multiSeasonToggle" type="checkbox" />
+          </label>
+          <div id="singleTreatmentUpload">
+            <label class="file-button required-action">Upload file<input id="mastitisFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+            <div id="mastitisStatus" class="file-status neutral">No file loaded</div>
+          </div>
+          <div id="multiSeasonTreatmentPanel" class="multi-season-panel hidden">
+            <label class="file-button required-action">Upload 2–3 registers<input id="multiSeasonTreatmentFiles" type="file" accept=".csv,.xlsx,.xls" multiple /></label>
+            <div id="multiSeasonStatus" class="file-status neutral">No multi-season files loaded</div>
+            <div id="multiSeasonAssignments" class="multi-season-assignments"></div>
+            <p class="multi-season-note">Each register is assigned to a dairy season. Check the detected season beside each file before generating the report.</p>
+          </div>
           <div id="treatmentAudit" class="treatment-audit hidden" aria-live="polite"></div>
         </article>
-        <article class="upload-card">
+        <article class="upload-card optional-upload-card">
           <div class="upload-number">C</div>
           <h3>Mastaplex <span class="optional">Optional</span></h3>
           <p>Mastaplex CSV/export for this client. The report automatically includes only results dated within the selected 1 June–31 May season, so multi-season exports are safe to upload. Undated results are excluded.</p>
-          <label class="file-button">Choose file<input id="mastaplexFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+          <label class="file-button">Upload file<input id="mastaplexFile" type="file" accept=".csv,.xlsx,.xls" /></label>
           <div id="mastaplexStatus" class="file-status neutral">No file loaded</div>
         </article>
-        <article class="upload-card">
+        <article class="upload-card optional-upload-card">
           <div class="upload-number">D</div>
           <h3>DairySmart <span class="optional">Optional</span></h3>
           <p>DairySmart mastitis sample-results CSV/export. Cow number, sample date, teat, pathogen result/status and diagnosis are read automatically. Only results within the selected 1 June–31 May season are included.</p>
-          <label class="file-button">Choose file<input id="dairySmartFile" type="file" accept=".csv,.xlsx,.xls" /></label>
+          <label class="file-button">Upload file<input id="dairySmartFile" type="file" accept=".csv,.xlsx,.xls" /></label>
           <div id="dairySmartStatus" class="file-status neutral">No file loaded</div>
         </article>
       </div>
@@ -452,6 +464,17 @@ Action — vet — due date"></textarea></label>
         </div>
       </article>
 
+      <article id="multiSeasonComparisonCard" class="report-card full-width multi-season-comparison-card hidden">
+        <div class="card-title-row">
+          <div><h3>Multi-season clinical mastitis comparison</h3><p>Each uploaded Treatment Register is analysed inside its assigned 1 June–31 May season.</p></div>
+          <span class="mini-note">Treatment Register history</span>
+        </div>
+        <div id="multiSeasonComparisonSummary" class="multi-season-summary"></div>
+        <div id="multiSeasonComparisonChart" class="multi-season-chart-shell"></div>
+        <div id="multiSeasonComparisonTable" class="table-wrap no-max"></div>
+        <p class="context-note">Historic Treatment Registers do not contain historic herd-size denominators, so historical seasons are compared using case counts and treatment patterns rather than applying the current herd size retrospectively.</p>
+      </article>
+
       <div class="report-grid post-mastitis-primary">
         <article class="report-card">
           <h3>Mastitis treatments used</h3>
@@ -605,7 +628,7 @@ Action — vet — due date"></textarea></label>
     </section>
   </main>
 
-  <script src="mpi-acvm-products.js?v=0809"></script>
-  <script defer src="app.js?v=0809"></script>
+  <script src="mpi-acvm-products.js?v=0811"></script>
+  <script defer src="app.js?v=0811"></script>
 </body>
 </html>

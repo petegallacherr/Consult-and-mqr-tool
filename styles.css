@@ -634,4 +634,69 @@
 .teat-spray-context{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.5fr);gap:10px 16px;border:1px solid #cfe0d2;background:#f5faf6;border-radius:10px;padding:10px 11px;margin:9px 0}.teat-spray-context>div:first-child>span{display:block;color:#4b7352;font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.045em}.teat-spray-context>div:first-child>strong{display:block;color:var(--brown);font-size:11.5px;margin-top:3px}.teat-spray-context-details{display:flex;gap:8px 14px;flex-wrap:wrap;align-content:start}.teat-spray-context-details span{font-size:9.5px;color:var(--ink)}.teat-spray-context>small{grid-column:1/-1;color:var(--muted);font-size:8.5px;border-top:1px solid #dbe8dd;padding-top:6px}
 @media(max-width:700px){.consult-management-heading,.teat-spray-context{grid-template-columns:1fr}}
 @media print{.consult-management-panel{display:none!important}.teat-spray-context{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-\n\n/* v0.8.9 — semantic action colours\n   Blue/teal = important information; brick red = required action; green = next/continue. */\n:root{--action-info:#2f6f78;--action-info-soft:#e7f1f2;--action-required:#a14b43;--action-required-soft:#f7e8e6;--action-next:#4f7754;--action-next-soft:#e8f0e8}\n.action-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-5px 0 18px;padding:0 2px}\n.action-key-item{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:10.5px;font-weight:850;letter-spacing:.01em;background:#fff;border:1px solid var(--line);color:var(--muted)}\n.action-key-item i{width:9px;height:9px;border-radius:50%;display:inline-block}\n.action-key-item.info i{background:var(--action-info)}.action-key-item.required i{background:var(--action-required)}.action-key-item.next i{background:var(--action-next)}\n\n.button.required-action,.file-button.required-action{background:var(--action-required)!important;color:#fff!important;border:1px solid var(--action-required)!important}\n.button.next-action{background:var(--action-next)!important;color:#fff!important;border:1px solid var(--action-next)!important}\n.button.required-action:hover,.file-button.required-action:hover,.button.next-action:hover{filter:brightness(.93)}\n\n/* Important-information controls are deliberately lighter than primary workflow actions. */\ndetails.info-action>summary{color:var(--action-info)!important}\n.compact-disclosure.info-action>summary,.micro-help.info-action>summary,.recommendation-help.info-action>summary{background:var(--action-info-soft);border:1px solid #bfd6d9;border-radius:999px;padding:6px 10px;opacity:1!important}\n.compact-disclosure.info-action>summary::before,.micro-help.info-action>summary::before,.recommendation-help.info-action>summary::before{border-color:var(--action-info);color:var(--action-info);background:#fff}\n.instructions-card.info-action>summary .instructions-icon{background:var(--action-info)!important;color:#fff!important}\n.instructions-card.info-action>summary strong{color:var(--action-info)}\n\n/* Required labels mirror required-action buttons. */\n.required,.field-required,.prescription-required-badge{background:var(--action-required-soft)!important;color:#803a34!important;border-color:#e4b8b3!important}\n.prescription-panel:has(.prescription-field.prescription-missing){border-color:#ddb0aa}\n\n/* Keep completion/status styling distinct from workflow meaning. */\n.file-status.good,.status-badge.good{background:#eaf4ef;color:var(--good)}\n.file-status.warn,.status-badge.warn{background:#fff4dc;color:var(--warn)}\n\n@media(max-width:560px){.action-key{gap:6px}.action-key-item{font-size:10px;padding:4px 7px}}\n@media print{.action-key{display:none!important}}\n
+
+
+/* v0.8.9 — semantic action colours
+   Blue/teal = important information; brick red = required action; green = next/continue. */
+:root{--action-info:#2f6f78;--action-info-soft:#e7f1f2;--action-required:#a14b43;--action-required-soft:#f7e8e6;--action-next:#4f7754;--action-next-soft:#e8f0e8}
+.action-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-5px 0 18px;padding:0 2px}
+.action-key-item{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:10.5px;font-weight:850;letter-spacing:.01em;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.action-key-item i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.action-key-item.info i{background:var(--action-info)}.action-key-item.required i{background:var(--action-required)}.action-key-item.next i{background:var(--action-next)}
+
+.button.required-action,.file-button.required-action{background:var(--action-required)!important;color:#fff!important;border:1px solid var(--action-required)!important}
+.button.next-action{background:var(--action-next)!important;color:#fff!important;border:1px solid var(--action-next)!important}
+.button.required-action:hover,.file-button.required-action:hover,.button.next-action:hover{filter:brightness(.93)}
+
+/* Important-information controls are deliberately lighter than primary workflow actions. */
+details.info-action>summary{color:var(--action-info)!important}
+.compact-disclosure.info-action>summary,.micro-help.info-action>summary,.recommendation-help.info-action>summary{background:var(--action-info-soft);border:1px solid #bfd6d9;border-radius:999px;padding:6px 10px;opacity:1!important}
+.compact-disclosure.info-action>summary::before,.micro-help.info-action>summary::before,.recommendation-help.info-action>summary::before{border-color:var(--action-info);color:var(--action-info);background:#fff}
+.instructions-card.info-action>summary .instructions-icon{background:var(--action-info)!important;color:#fff!important}
+.instructions-card.info-action>summary strong{color:var(--action-info)}
+
+/* Required labels mirror required-action buttons. */
+.required,.field-required,.prescription-required-badge{background:var(--action-required-soft)!important;color:#803a34!important;border-color:#e4b8b3!important}
+.prescription-panel:has(.prescription-field.prescription-missing){border-color:#ddb0aa}
+
+/* Keep completion/status styling distinct from workflow meaning. */
+.file-status.good,.status-badge.good{background:#eaf4ef;color:var(--good)}
+.file-status.warn,.status-badge.warn{background:#fff4dc;color:var(--warn)}
+
+@media(max-width:560px){.action-key{gap:6px}.action-key-item{font-size:10px;padding:4px 7px}}
+@media print{.action-key{display:none!important}}
+
+
+/* v0.8.10 — high-contrast upload controls */
+.file-button{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+  width:max-content;min-height:42px;padding:10px 16px;
+  background:#5c4b3a!important;color:#fff!important;border:2px solid #45372a!important;
+  border-radius:9px;box-shadow:0 2px 0 rgba(48,37,27,.22),0 3px 10px rgba(48,37,27,.08);
+  font-size:13px;font-weight:900;line-height:1;letter-spacing:.01em;
+  opacity:1!important;visibility:visible!important;cursor:pointer;
+  transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;
+}
+.file-button::before{content:'↑';font-size:16px;font-weight:950;line-height:1}
+.file-button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 3px 0 rgba(48,37,27,.2),0 5px 12px rgba(48,37,27,.1)}
+.file-button:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(48,37,27,.2)}
+.file-button:focus-within{outline:3px solid rgba(47,111,120,.28);outline-offset:2px}
+.file-button.required-action{
+  background:var(--action-required)!important;color:#fff!important;
+  border-color:#79372f!important;box-shadow:0 2px 0 #79372f,0 3px 10px rgba(121,55,47,.12);
+}
+.required-upload-card{border-left:4px solid var(--action-required)!important;background:linear-gradient(90deg,var(--action-required-soft) 0,rgba(255,255,255,0) 24%),#fcfbfa}
+.required-upload-card .upload-number{background:var(--action-required)}
+.optional-upload-card .file-button{background:#5c4b3a!important;border-color:#45372a!important}
+.file-status{margin-top:10px}
+@media(max-width:560px){.file-button{width:100%;min-height:44px}}
+@media print{.file-button{display:none!important}}
+
+/* v0.8.11 — multi-season Treatment Register comparison */
+.multi-season-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #c8d9dc;background:#f4f9fa;border-radius:11px;padding:10px 12px;margin:10px 0 12px;cursor:pointer}
+.multi-season-toggle span{display:flex;flex-direction:column;gap:2px}.multi-season-toggle strong{color:var(--action-info);font-size:11.5px}.multi-season-toggle small{color:var(--muted);font-size:9.5px;line-height:1.35}.multi-season-toggle input{width:19px;height:19px;accent-color:var(--action-info);flex:0 0 auto}
+.multi-season-panel{border-top:1px solid var(--line);padding-top:11px}.multi-season-note{margin:8px 0 0;color:var(--muted);font-size:9.5px;line-height:1.4}
+.multi-season-assignments{display:grid;gap:7px;margin-top:9px}.multi-season-assignment{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 9px}.multi-season-assignment span{min-width:0}.multi-season-assignment strong{display:block;color:var(--brown);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.multi-season-assignment small{display:block;color:var(--muted);font-size:8.5px;margin-top:2px}.multi-season-assignment select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;color:var(--ink);font:inherit;font-size:10.5px;font-weight:800}
+.multi-season-comparison-card{border-color:#bfd6d9;background:linear-gradient(180deg,#f7fbfb 0,#fff 100%)}.multi-season-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}.multi-season-summary-card{border:1px solid #d3e1e3;background:#fff;border-radius:11px;padding:11px 12px}.multi-season-summary-card>span{display:block;color:var(--muted);font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}.multi-season-summary-card strong{display:block;color:var(--action-info);font-size:22px;line-height:1.05;margin-top:5px}.multi-season-summary-card small{display:block;color:var(--muted);font-size:9px;line-height:1.35;margin-top:4px}.multi-season-chart-shell{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 11px;margin-bottom:14px;overflow:hidden}.multi-season-chart-scroll{overflow-x:auto}.multi-season-chart{display:block;width:100%;min-width:760px;height:auto}.multi-season-grid{stroke:#e8e4df;stroke-width:1}.multi-season-axis{stroke:#a99f95;stroke-width:1.1}.multi-season-axis-label{fill:#766f68;font-size:10px}.multi-season-month-label{fill:#655e57;font-size:10px}.multi-season-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.multi-season-point{stroke:#fff;stroke-width:2}.multi-season-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:9.5px;font-weight:800}.multi-season-legend span{display:inline-flex;align-items:center;gap:5px}.multi-season-legend i{width:14px;height:3px;border-radius:3px;display:inline-block}.multi-season-table td small{display:block;color:var(--muted);font-size:8px;margin-top:2px}
+@media(max-width:760px){.multi-season-summary{grid-template-columns:1fr}.multi-season-assignment{grid-template-columns:1fr}.multi-season-assignment select{max-width:220px}}
+@media print{.multi-season-toggle,.multi-season-panel{display:none!important}.multi-season-comparison-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}.multi-season-chart-scroll{overflow:visible}.multi-season-chart{min-width:0;width:100%}}
